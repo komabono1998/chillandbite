@@ -70,7 +70,7 @@ $tone = ['success' => ['✅ Sent', '#1f8a4c'], 'failed' => ['❌ Failed', '#d953
 <?php foreach ($wds as $w): [$lab, $col] = $tone[$w['status']]; ?><tr>
   <td><?= h(fmt_date($w['created_at'], 'D j M Y')) ?><br><span class="small muted"><?= h(date('g:i:s A', strtotime($w['created_at']))) ?><?= $w['completed_at'] ? ' → ' . h(date('g:i:s A', strtotime($w['completed_at']))) : '' ?></span></td>
   <td><b><?= h($w['phone']) ?></b><br><span class="small muted"><?= (int)$w['method'] === 2 ? 'Airtel' : 'MTN' ?></span></td>
-  <td><b><?= h(money($w['amount'])) ?></b></td>
+  <td><b><?= h(money($w['amount'])) ?></b><?= !empty($w['fee']) ? '<br><span class="small muted">fee ' . h(money($w['fee'])) . '</span>' : '' ?></td>
   <td><span class="pill" style="background:<?= $col ?>;color:#fff"><?= h($lab) ?></span><br><span class="small muted"><?= h((string)$w['message']) ?><?= $w['request_id'] ? ' · ref ' . h($w['request_id']) : '' ?></span></td>
   <td><?= h($w['by_name'] ?: '') ?></td>
   <td><?php if ($w['status'] === 'unconfirmed'): ?><form class="inline" method="post" action="<?= url('admin/withdrawals/' . (int)$w['id'] . '/resolve') ?>"><?= csrf_field() ?><input type="hidden" name="back" value="dash">

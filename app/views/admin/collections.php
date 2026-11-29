@@ -113,7 +113,7 @@ $chip = fn($c) => '<span class="ch-chip" style="--c:' . (PAY_CHANNELS[$c][1] ?? 
   <h3 style="margin-top:18px">Recent withdrawals</h3>
   <div class="tbl-wrap"><table class="tbl"><tr><th>When</th><th>To</th><th>Amount</th><th>Status</th><th>By</th><th></th></tr>
   <?php foreach ($r['withdrawals'] as $w): $tone = ['success' => '✅ Sent', 'failed' => '❌ Failed', 'pending' => '⏳ Sending', 'unconfirmed' => '⚠️ Needs checking'][$w['status']]; ?>
-    <tr><td><?= fmt_date($w['created_at'], 'j M H:i') ?></td><td><?= h($w['phone']) ?></td><td><b><?= h(money($w['amount'])) ?></b></td>
+    <tr><td><?= fmt_date($w['created_at'], 'j M H:i') ?></td><td><?= h($w['phone']) ?></td><td><b><?= h(money($w['amount'])) ?></b><?= !empty($w['fee']) ? '<br><span class="small muted">fee ' . h(money($w['fee'])) . '</span>' : '' ?></td>
       <td><b><?= $tone ?></b><br><span class="small muted"><?= h($w['message']) ?><?= $w['request_id'] ? ' · ref ' . h($w['request_id']) : '' ?></span></td><td><?= h($w['by_name']) ?></td>
       <td><?php if ($w['status'] === 'unconfirmed' && $can_withdraw): ?><form class="inline" method="post" action="<?= url('admin/withdrawals/' . (int)$w['id'] . '/resolve') ?>"><?= csrf_field() ?>
         <button class="btn btn-primary btn-sm" name="choice" value="received" onclick="return confirm('Only choose this if the money really left your Daraza statement.')">Money was sent</button>

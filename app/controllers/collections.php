@@ -58,9 +58,10 @@ function wallet_gap(bool $auto = true, bool $internal = false): ?array
     $w = daraza_wallet(isset($_GET['refresh']) || $internal);
     if (!$w || $w['balance'] === null) return null;
     $in = (int)val("SELECT COALESCE(SUM(amount),0) FROM payments WHERE channel IN ('daraza_mtn','daraza_airtel','daraza_refund')");
-    try { $out = (int)val("SELECT COALESCE(SUM(amount),0) FROM daraza_withdrawals WHERE status IN ('success','pending','unconfirmed')"); } catch (Throwable $e) { $out = 0; }
+    try { $out = (int)val("SELECT COALESCE(SUM(amount),0) FROM daraza_withdrawals WHERE status IN ('success','pending','unconfirmed')"); $wfee = (int)val("SELECT COALESCE(SUM(fee),0) FROM daraza_withdrawals WHERE status IN ('success','pending','unconfirmed')"); } catch (Throwable $e) { $out = 0; $wfee = 0; }
     $bal = (int)$w['balance'];
-    $g = ['balance' => $bal, 'recorded' => $in, 'withdrawn' => $out, 'gap' => max(0, $bal - ($in - $out)), 'auto' => 0];
+    $left = $in - $out - $wfee;          // what the wallet should hold if Daraza kept nothing else
+    $g = ['balance' => $bal, 'recorded' => $in, 'withdrawn' => $out, 'wfees' => $wfee, 'gap' => max(0, $bal - $left), 'fees' => max(0, $left - $bal) + $wfee, 'auto' => 0];
     if ($auto && $g['gap'] > 0) {
         $n = wallet_auto_match($g['gap']);
         if ($n) { $g = wallet_gap(false, $internal) ?? $g; $g['auto'] = $n; }
@@ -214,6 +215,7 @@ function admin_withdraw(): void
         if ($cap > 0 && (int)val("SELECT COALESCE(SUM(amount),0) FROM daraza_withdrawals WHERE status IN ('success','pending','unconfirmed') AND created_at >= CURDATE()") + $amount > $cap) $fail('This would pass the daily withdrawal limit of ' . money($cap) . '.');
     } catch (PDOException $e) { if ($e->getCode() === '42S02') daraza_ensure_withdrawals(); else throw $e; }
     $id = dw_start($amount, $phone, (int)$u['id']);
+    try { pay_ensure_schema(); if ($fq = daraza_fees($amount)) q('UPDATE daraza_withdrawals SET fee = ? WHERE id = ?', [(int)$fq['fees'] + (int)$fq['tax'], $id]); } catch (Throwable $e) {}
     audit('withdraw.start', money($amount) . ' to ' . $phone);
     flash('Withdrawal of ' . money($amount) . ' to ' . $phone . ' is being sent. Refresh in a moment to see the result.');
     daraza_respond_then([], fn() => dw_run($id), url(wd_back()));

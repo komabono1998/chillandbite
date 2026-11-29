@@ -136,6 +136,7 @@ function pay_ensure_schema(): void
     if (!$has('pay_attempts', 'gap_base')) db()->exec('ALTER TABLE pay_attempts ADD COLUMN gap_base INT NULL');
     if (!$nullable('pay_attempts', 'reservation_id')) db()->exec('ALTER TABLE pay_attempts MODIFY reservation_id INT UNSIGNED NULL');
     paytabs_ensure_table();
+    try { if (!(int)val("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'daraza_withdrawals' AND COLUMN_NAME = 'fee'") && (int)val("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'daraza_withdrawals'")) db()->exec('ALTER TABLE daraza_withdrawals ADD COLUMN fee INT UNSIGNED NULL'); } catch (Throwable $e) {}
 }
 /** The payment_tabs table and the three starter tabs (all switched off until the admin turns them on). */
 function paytabs_ensure_table(): void
@@ -335,7 +336,7 @@ function daraza_ensure_withdrawals(): void
     db()->exec("CREATE TABLE IF NOT EXISTS daraza_withdrawals (
         id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, amount INT UNSIGNED NOT NULL, phone VARCHAR(20) NOT NULL, method SMALLINT NOT NULL DEFAULT 1,
         status ENUM('pending','success','failed','unconfirmed') NOT NULL DEFAULT 'pending', request_id VARCHAR(80) NULL, message VARCHAR(255) NULL,
-        user_id INT UNSIGNED NULL, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, completed_at DATETIME NULL, KEY idx_dw_time (created_at)
+        user_id INT UNSIGNED NULL, fee INT UNSIGNED NULL, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, completed_at DATETIME NULL, KEY idx_dw_time (created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 }
 function dw_q(string $sql, array $p = []): PDOStatement

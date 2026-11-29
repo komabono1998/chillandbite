@@ -5,6 +5,7 @@
     <div><b><?= h(money($wgap['balance'])) ?></b><span>available in the wallet now</span></div>
     <div><b><?= h(money($wgap['recorded'])) ?></b><span>online payments recorded</span></div>
     <div><b><?= h(money($wgap['withdrawn'])) ?></b><span>already withdrawn</span></div>
+    <div><b><?= h(money($wgap['fees'])) ?></b><span>Daraza fees and charges<?= $wgap['wfees'] ? ' (' . h(money($wgap['wfees'])) . ' on withdrawals)' : '' ?></span></div>
     <div><b style="color:<?= $wgap['gap'] > 0 ? '#d9534f' : '#1f8a4c' ?>"><?= h(money($wgap['gap'])) ?></b><span>in the wallet but not recorded yet</span></div>
   </div>
   <?php if (!empty($wgap['auto'])): ?><p class="ph-ok">✅ Just now the website read the wallet and filed <?= (int)$wgap['auto'] ?> payment<?= $wgap['auto'] === 1 ? '' : 's' ?> against the booking<?= $wgap['auto'] === 1 ? '' : 's' ?> they were made for.</p><?php endif; ?>
@@ -32,6 +33,7 @@
     <div><button class="btn btn-primary">Record payment</button></div>
   </form>
   <?php else: ?><p class="ph-ok">Every shilling in the wallet is recorded with the payer's details.</p><?php endif; ?>
+  <p class="small muted" style="margin:8px 0 0"><?= h(money($wgap['recorded'])) ?> collected − <?= h(money($wgap['withdrawn'])) ?> withdrawn − <?= h(money($wgap['fees'])) ?> Daraza fees = <b><?= h(money($wgap['balance'])) ?></b> in the wallet. Daraza takes its fees out of the wallet, so the balance is a little below collected minus withdrawn.</p>
   <?php if (can('withdraw')): $ck = setting('cron_key', ''); if ($ck === '') { $ck = bin2hex(random_bytes(12)); save_setting('cron_key', $ck); } ?>
   <details class="ph-fails"><summary>Make it fully automatic (even when nobody is logged in)</summary>
     <p class="small muted">The website already reads the wallet and files matching payments each time this dashboard or Collections opens, and this page refreshes itself every 2 minutes. To also do it in the background, add a cron job in Hostinger (hPanel → Advanced → Cron Jobs), every 5 minutes, with this command:</p>
