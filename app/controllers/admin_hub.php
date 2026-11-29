@@ -15,7 +15,7 @@ function event_stats(string $where = '1=1', array $params = [], string $order = 
                FROM reservations r WHERE r.event_id=e.id AND r.status IN ('pending','confirmed')) AS outstanding
         FROM events e LEFT JOIN event_categories c ON c.id = e.category_id WHERE $where ORDER BY $order LIMIT " . (int)$limit, $params);
 }
-function upcoming_filter(): string { return "e.status='published' AND COALESCE(e.end_at,e.start_at) >= NOW()"; }
+function upcoming_filter(): string { return "e.status='published' AND DATE(COALESCE(e.end_at,e.start_at)) >= CURDATE()"; }
 
 /* ================= Reports ================= */
 function admin_reports(): void
@@ -69,7 +69,7 @@ function admin_checkin_desk(): void
     require_can('checkin');
     $events = rows("SELECT id, title, start_at FROM events WHERE status IN ('published','archived') ORDER BY start_at DESC LIMIT 40");
     $eid = (int)($_GET['event'] ?? 0);
-    if (!$eid) $eid = (int)(val("SELECT id FROM events WHERE status='published' AND COALESCE(end_at,start_at) >= NOW() ORDER BY start_at LIMIT 1") ?: ($events[0]['id'] ?? 0));
+    if (!$eid) $eid = (int)(val("SELECT id FROM events WHERE status='published' AND DATE(COALESCE(end_at,start_at)) >= CURDATE() ORDER BY start_at LIMIT 1") ?: ($events[0]['id'] ?? 0));
     $ev = $eid ? row('SELECT * FROM events WHERE id = ?', [$eid]) : null;
     $q = trim((string)($_GET['q'] ?? ''));
     $list = []; $stats = ['expected' => 0, 'in' => 0, 'bookings' => 0, 'pending' => 0];

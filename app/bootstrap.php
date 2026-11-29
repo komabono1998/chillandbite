@@ -409,9 +409,11 @@ function event_open_for_booking(array $e): bool
 {
     if ($e['status'] !== 'published') return false;
     $now = time();
-    if (strtotime($e['end_at'] ?: $e['start_at']) < $now) return false;
+    // an event stays bookable for the whole of its last day, and a closing time set earlier does not shut it on the day itself
+    $lastDay = date('Y-m-d', strtotime($e['end_at'] ?: $e['start_at']));
+    if ($lastDay < date('Y-m-d', $now)) return false;
     if ($e['reservation_opens'] && strtotime($e['reservation_opens']) > $now) return false;
-    if ($e['reservation_closes'] && strtotime($e['reservation_closes']) < $now) return false;
+    if ($e['reservation_closes'] && strtotime($e['reservation_closes']) < $now && date('Y-m-d', strtotime($e['start_at'])) > date('Y-m-d', $now)) return false;
     $rem = event_remaining($e);
     return $rem === null || $rem > 0;
 }

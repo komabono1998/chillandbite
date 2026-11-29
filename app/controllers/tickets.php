@@ -36,7 +36,7 @@ function admin_ticket_default_event(array $events): int
 {
     $eid = (int)($_GET['event'] ?? 0);
     if ($eid) return $eid;
-    return (int)(val("SELECT id FROM events WHERE status='published' AND COALESCE(end_at,start_at) >= NOW() ORDER BY start_at LIMIT 1") ?: ($events[0]['id'] ?? 0));
+    return (int)(val("SELECT id FROM events WHERE status='published' AND DATE(COALESCE(end_at,start_at)) >= CURDATE() ORDER BY start_at LIMIT 1") ?: ($events[0]['id'] ?? 0));
 }
 /** Remember that a ticket was sent to its owner, by email or WhatsApp. */
 function ticket_sent_log(int $reservationId, string $channel, string $note = ''): bool

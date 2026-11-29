@@ -64,7 +64,7 @@ function seo_schema(string $seg, ?array $event, array $packages, string $title):
 
     if ($event) $graph[] = seo_event($event, $packages);
     elseif ($seg === '' ) {
-        foreach (rows("SELECT * FROM events WHERE status='published' AND COALESCE(end_at,start_at) >= NOW() ORDER BY start_at LIMIT 3") as $e) $graph[] = seo_event($e, event_packages((int)$e['id']));
+        foreach (rows("SELECT * FROM events WHERE status='published' AND DATE(COALESCE(end_at,start_at)) >= CURDATE() ORDER BY start_at LIMIT 3") as $e) $graph[] = seo_event($e, event_packages((int)$e['id']));
     }
     if ($seg !== '') {
         $crumbs = [['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $home]];

@@ -214,7 +214,7 @@ function admin_dashboard(): void
             $d['pending_list'] = rows("SELECT r.*, e.title FROM reservations r JOIN events e ON e.id=r.event_id WHERE r.status='pending' ORDER BY r.id DESC LIMIT 6");
             $d['recent'] = rows('SELECT r.*, e.title FROM reservations r JOIN events e ON e.id=r.event_id ORDER BY r.id DESC LIMIT 7');
             $d['stat_pending'] = (int)val("SELECT COUNT(*) FROM reservations WHERE status='pending'");
-            $d['stat_guests'] = (int)val("SELECT COALESCE(SUM(r.guests),0) FROM reservations r JOIN events e ON e.id=r.event_id WHERE r.status='confirmed' AND COALESCE(e.end_at,e.start_at) >= NOW()");
+            $d['stat_guests'] = (int)val("SELECT COALESCE(SUM(r.guests),0) FROM reservations r JOIN events e ON e.id=r.event_id WHERE r.status='confirmed' AND DATE(COALESCE(e.end_at,e.start_at)) >= CURDATE()");
             $d['stat_today'] = (int)val("SELECT COUNT(*) FROM reservations WHERE DATE(created_at) = CURDATE()");
         }
         if ($money) {

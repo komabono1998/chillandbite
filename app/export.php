@@ -423,7 +423,7 @@ function export_dataset(string $name): ?array
                 ['Date', 'Reference', 'Guest', 'Event', 'Method', 'Amount (UGX)', 'Recorded by', 'Note'], $rows];
         }
         case 'guestlist': {
-            $eid = (int)($_GET['event'] ?? 0) ?: (int)val("SELECT id FROM events WHERE status='published' AND COALESCE(end_at,start_at) >= NOW() ORDER BY start_at LIMIT 1");
+            $eid = (int)($_GET['event'] ?? 0) ?: (int)val("SELECT id FROM events WHERE status='published' AND DATE(COALESCE(end_at,start_at)) >= CURDATE() ORDER BY start_at LIMIT 1");
             $ev = row('SELECT * FROM events WHERE id = ?', [$eid]);
             if (!$ev) return ['Guest list', 'No event selected', ['Name'], []];
             $contact = can('reservations') || can('reports');

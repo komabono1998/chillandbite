@@ -5,7 +5,7 @@ declare(strict_types=1);
 function upcoming_events(int $limit = 6, ?string $catSlug = null): array
 {
     $sql = "SELECT e.*, c.name AS category FROM events e LEFT JOIN event_categories c ON c.id = e.category_id
-            WHERE e.status = 'published' AND COALESCE(e.end_at, e.start_at) >= NOW()";
+            WHERE e.status = 'published' AND DATE(COALESCE(e.end_at, e.start_at)) >= CURDATE()";
     $p = [];
     if ($catSlug) { $sql .= ' AND c.slug = ?'; $p[] = $catSlug; }
     $sql .= ' ORDER BY e.start_at ASC LIMIT ' . (int)$limit;

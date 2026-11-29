@@ -1,5 +1,5 @@
 <?php
-$nextEv = row("SELECT slug FROM events WHERE status='published' AND COALESCE(end_at,start_at) >= NOW() ORDER BY start_at LIMIT 1");
+$nextEv = row("SELECT slug FROM events WHERE status='published' AND DATE(COALESCE(end_at,start_at)) >= CURDATE() ORDER BY start_at LIMIT 1");
 $reserveUrl = $nextEv ? url('events/' . $nextEv['slug'] . '/reserve') : url('events');
 $nav = [
     'Home' => ['', url()], 'About' => ['about', url('about')], 'Events' => ['events', url('events')],
