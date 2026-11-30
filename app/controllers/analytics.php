@@ -63,7 +63,7 @@ function admin_migrate(): void
         try {
             events_seed_nov29();
         } catch (Throwable $e) { error_log('flyer event: ' . $e->getMessage()); }
-        try { q("UPDATE events SET poster = 'img/flyer-dec-2026.jpg' WHERE DATE(start_at) = '2026-12-06' AND (poster IS NULL OR poster = '')"); }
+        try { q("UPDATE events SET poster = 'img/flyer-dec-6-2026.jpg' WHERE DATE(start_at) = '2026-12-06' AND (poster IS NULL OR poster = '' OR poster = 'img/flyer-dec-2026.jpg')"); }
         catch (Throwable $e) { error_log('flyer poster: ' . $e->getMessage()); }
     }
     audit('system.migrate', $ok ? 'ok' : 'failed');

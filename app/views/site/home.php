@@ -1,5 +1,5 @@
 <?php $reserve = $next ? url('events/' . $next['slug'] . '/reserve') : url('events'); ?>
-<?php $flyer = !empty($next['poster']) ? $next['poster'] : ($next_date->format('Y-m-d') === '2026-12-06' ? 'img/flyer-dec-2026.jpg' : ''); ?>
+<?php $flyer = !empty($next['poster']) ? $next['poster'] : ($next_date->format('Y-m-d') === '2026-12-06' ? 'img/flyer-dec-6-2026.jpg' : ''); ?>
 <section class="hero">
   <div class="hero-slides" aria-hidden="true"><?php $slides = !empty($hero_photos) ? array_map('upload_url', $hero_photos) : array_map('photo', [44, 3, 6, 41, 18]); foreach ($slides as $i => $src): ?><div style="background-image:url('<?= h($src) ?>');animation-delay:<?= $i * 6 - 2 ?>s"></div><?php endforeach; ?></div>
   <div class="wrap hero-in<?= $flyer ? ' has-pf' : '' ?>">
