@@ -24,6 +24,7 @@ function adverts_ensure(): void
             KEY idx_adverts_active (active, sort)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
         advert_seed();
+        advert_seed_dec6();
     } catch (PDOException $e) { error_log('adverts_ensure: ' . $e->getMessage()); }
 }
 /** The seven flyers of the 29 November edition become the first adverts (once). From then on the admin owns them. */
@@ -44,6 +45,23 @@ function advert_seed(): void
         if ($album) { q('DELETE FROM gallery_images WHERE album_id = ?', [$album]); q('DELETE FROM gallery_albums WHERE id = ?', [$album]); }
     } catch (PDOException $e) { /* no gallery tables yet */ }
     save_setting('seed_adverts', '1');
+}
+/** The 6 December 2026 flyers replace the 29 November ones in the headline advert (once). The old adverts are switched off, not deleted, and later admin edits are never overwritten. */
+function advert_seed_dec6(): void
+{
+    if (setting('seed_adverts_dec6', '') === '1' || setting('seed_adverts', '') !== '1') return;
+    try {
+        $items = ['dec-01.jpg' => ['Official flyer', 'Table packages and rates'], 'dec-05.jpg' => ['MC Kash Owakabi', 'Your host'], 'dec-02.jpg' => ['DJ Big Val', 'On the decks'], 'dec-03.jpg' => ['DJ Joelfresh', 'On the decks'], 'dec-04.jpg' => ['DJ Drey', 'On the decks']];
+        $i = 0;
+        foreach ($items as $f => [$t, $s]) {
+            $file = 'img/advert/' . $f;
+            if (is_file(ROOT . '/assets/' . $file) && !val('SELECT id FROM adverts WHERE image = ?', [$file])) q('INSERT INTO adverts (title, subtitle, image, sort) VALUES (?,?,?,?)', [$t, $s, $file, ++$i]);
+        }
+        q("UPDATE adverts SET active = 0 WHERE image LIKE 'img/advert/adv-%'");
+        // wording and rates flyer still on the November defaults fall back to the new December defaults
+        q("DELETE FROM site_content WHERE (`key` = 'home.advert.heading' AND value = 'Sunday 29th November at Lavington Park, Lira') OR (`key` = 'home.advert.ticker' AND value LIKE 'OLDSKOOL RNB%') OR (`key` = 'home.packages.photo' AND value = 'img/advert/adv-01.jpg')");
+        save_setting('seed_adverts_dec6', '1');
+    } catch (Throwable $e) { error_log('advert_seed_dec6: ' . $e->getMessage()); }
 }
 function advert_state(array $a): string
 {
