@@ -160,10 +160,40 @@ function events_seed_nov29_pkgs_v2(): void
     } catch (Throwable $e) { error_log('events_seed_nov29_pkgs_v2: ' . $e->getMessage()); }
 }
 
+/** The 6 December 2026 edition from the official flyer: details, packages and open reservations. Runs once. Later admin edits are never overwritten. */
+function events_seed_dec6(): void
+{
+    if (setting('seed_dec6', '') === '1') return;
+    try {
+        if (!(int)val("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'events'")) return;
+        rates_ensure_cols();
+        $cat = val("SELECT id FROM event_categories WHERE slug = 'chill-bite-meatings'");
+        $id = (int)val("SELECT id FROM events WHERE DATE(start_at) = '2026-12-06' AND status <> 'cancelled' ORDER BY (category_id <=> ?) DESC, id LIMIT 1", [$cat ?: null]);
+        $short = 'Sunday 6th December at Revelation Cottages, Gulu, gates open 12 PM. Dezember 2 Remember: the 100 Johnnie Walker bottle countdown. Dress code: Black Excellence.';
+        $desc = "Owakabi & The Geng present Chill & Bite MEATINGS: Dezember 2 Remember (the 100 Johnnie Walker bottle countdown).\n\nSunday 6th December 2026 at Revelation Cottages, Gulu. Gates open at 12 PM.\n\nDress code: Black Excellence.\n\nHosted by MC Kash Owakabi. Music by DJ Big Val, DJ Joelfresh and DJ Drey.\n\nReservations: www.chillandbitemeating.com or call 0768202585.";
+        if (!$id) {
+            q("INSERT INTO events (category_id, title, slug, short_desc, description, poster, venue, location, start_at, status, booking_mode, featured) VALUES (?,?,?,?,?,?,?,?,?,'published','instant',1)",
+              [$cat ?: null, 'Chill & Bite MEATINGS: Dezember 2 Remember', unique_slug('events', 'chill-bite-meatings-december-2026'), $short, $desc, 'img/flyer-dec-6-2026.jpg', 'Revelation Cottages', 'Gulu City, Uganda', '2026-12-06 12:00:00']);
+            $id = (int)val('SELECT LAST_INSERT_ID()');
+        } else {
+            q("UPDATE events SET title = ?, short_desc = ?, description = ?, poster = 'img/flyer-dec-6-2026.jpg', venue = 'Revelation Cottages', location = 'Gulu City, Uganda', start_at = '2026-12-06 12:00:00', end_at = '2026-12-06 20:00:00', status = 'published', featured = 1, reservation_opens = NULL, reservation_closes = NULL WHERE id = ?",
+              ['Chill & Bite MEATINGS: Dezember 2 Remember', $short, $desc, $id]);
+        }
+        if (!(int)val('SELECT COUNT(*) FROM event_packages WHERE event_id = ?', [$id])) {
+            $pk = [['Singles', 20000, 1, 'Single entry'], ['Silver Package', 200000, 4, 'Table of 4 people'], ['Silver Pro Package', 300000, 4, 'Table of 4 people'], ['Gold Package', 400000, 4, 'Table of 4 people'],
+                   ['Gold Pro Package', 500000, 6, 'Table of 6 people'], ['Platinum Package', 1000000, 8, 'Table of 8 people'], ['Platinum Pro Package', 1500000, 10, 'Table of 10 people']];
+            foreach ($pk as $i => [$n, $price, $ad, $perks]) q('INSERT INTO event_packages (event_id, name, price, admits, perks, sort) VALUES (?,?,?,?,?,?)', [$id, $n, $price, $ad, $perks, $i]);
+        }
+        if (!val("SELECT id FROM event_reservation_options WHERE event_id = ? AND type = 'table'", [$id])) q("INSERT INTO event_reservation_options (event_id, type, price_per_guest, min_guests, max_guests) VALUES (?, 'table', 0, 1, 15)", [$id]);
+        save_setting('seed_dec6', '1');
+    } catch (Throwable $e) { error_log('events_seed_dec6: ' . $e->getMessage()); }
+}
+
 /* ================= Pages ================= */
 function page_home(): void
 {
     events_seed_nov29();
+    events_seed_dec6();
     events_flyer_swap();
     // Hero/featured card is the next monthly Chill & Bite; other upcoming events (any category) follow it.
     $events = upcoming_events(8);
