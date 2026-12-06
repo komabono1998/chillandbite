@@ -86,13 +86,30 @@ $chip = fn($c) => '<span class="ch-chip" style="--c:' . (PAY_CHANNELS[$c][1] ?? 
   </div>
   <?php if ($can_withdraw): ?>
   <form class="wd-form" method="post" action="<?= url('admin/collections/withdraw') ?>" id="wdForm" onsubmit="return confirm('This sends real money from your Daraza wallet to the number entered. Continue?')"><?= csrf_field() ?>
-    <label>Send to (mobile money number) <input name="phone" id="wdPhone" placeholder="0772 123 456" inputmode="tel" required></label>
-    <label>Amount (UGX) <input name="amount" id="wdAmount" inputmode="numeric" placeholder="e.g. 500000" required></label>
-    <label>Your password <input type="password" name="password" autocomplete="current-password" required></label>
+    <label>Send to (mobile money number) <input name="phone" id="wdPhone" placeholder="0772 123 456" inputmode="tel" required autocomplete="off"></label>
+    <label>Amount (UGX) <input name="amount" id="wdAmount" inputmode="numeric" placeholder="e.g. 500000" required autocomplete="off"></label>
+    <label>Your password <input type="password" name="password" autocomplete="new-password" required></label>
     <label>Type WITHDRAW to confirm <input name="confirm" autocomplete="off" required></label>
-    <div><button class="btn btn-primary">Withdraw to mobile money</button></div>
+    <div><button class="btn btn-primary">Withdraw to mobile money</button> <button type="button" class="btn btn-ghost btn-sm" id="wdAll">Transfer everything available</button></div>
   </form>
   <p class="fee-line" id="wdFee">Enter an amount to see the withdrawal fee. Daraza takes the fee from your wallet on top of the amount sent.</p>
+  <script>
+  (function () {
+    var allBtn = document.getElementById('wdAll'), bal = <?= (int)($wallet['balance'] ?? 0) ?>, MIN = <?= (int)DARAZA_MIN ?>, MAX = <?= (int)DARAZA_MAX ?>, feeU = <?= json_encode(url('admin/collections/fees')) ?>;
+    if (allBtn) allBtn.addEventListener('click', function () {
+      var am = document.getElementById('wdAmount'), o = document.getElementById('wdFee'), cand = Math.min(bal, MAX), n = 0;
+      if (bal < MIN) { o.textContent = 'The wallet is below the minimum transfer of UGX ' + MIN.toLocaleString() + '.'; return; }
+      o.textContent = 'Working out the most you can send...';
+      (function step() {
+        fetch(feeU + '?amount=' + cand, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+          if (!j.ok) { o.textContent = j.error || 'Could not get the fee.'; return; }
+          if (j.total > bal && n < 8) { cand = Math.max(MIN, cand - (j.total - bal)); n++; return step(); }
+          am.value = String(cand); am.dispatchEvent(new Event('input'));
+        }).catch(function () { o.textContent = 'Could not get the fee.'; });
+      })();
+    });
+  })();
+  </script>
   <script>
   (function () {
     var a = document.getElementById('wdAmount'), out = document.getElementById('wdFee'), t = null;

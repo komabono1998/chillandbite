@@ -330,6 +330,19 @@ function daraza_fees(int $amount): ?array
     return ['fees' => (int)$d['withdrawal_fees'], 'tax' => (int)$d['tax_amount'], 'total' => (int)$d['total_amount']];
 }
 
+/** The most that can be withdrawn from a wallet holding $balance: the amount plus Daraza's fee and tax must fit inside the balance. Null if nothing can be sent. */
+function daraza_max_withdraw(int $balance): ?int
+{
+    $cand = min($balance, DARAZA_MAX);
+    for ($i = 0; $i < 8 && $cand >= DARAZA_MIN; $i++) {
+        $f = daraza_fees($cand);
+        if (!$f) return null;
+        if ($f['total'] <= $balance) return $cand;
+        $cand -= max(1, $f['total'] - $balance);
+    }
+    return null;
+}
+
 /* ---------- Withdrawals from the wallet to a mobile money number ---------- */
 function daraza_ensure_withdrawals(): void
 {

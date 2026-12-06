@@ -214,8 +214,15 @@ function admin_withdraw(): void
         if (val("SELECT id FROM daraza_withdrawals WHERE status = 'pending' LIMIT 1")) $fail('Another withdrawal is still being processed. Wait for it to finish.');
         if ($cap > 0 && (int)val("SELECT COALESCE(SUM(amount),0) FROM daraza_withdrawals WHERE status IN ('success','pending','unconfirmed') AND created_at >= CURDATE()") + $amount > $cap) $fail('This would pass the daily withdrawal limit of ' . money($cap) . '.');
     } catch (PDOException $e) { if ($e->getCode() === '42S02') daraza_ensure_withdrawals(); else throw $e; }
+    // Daraza takes its fee out of the wallet on top of the amount sent, so the whole balance can never be withdrawn
+    $wl = daraza_wallet(true);
+    $fq = daraza_fees($amount);
+    if ($wl['balance'] !== null && $fq && $fq['total'] > (int)$wl['balance']) {
+        $max = daraza_max_withdraw((int)$wl['balance']);
+        $fail('Not sent. ' . money($amount) . ' plus the Daraza fee of ' . money((int)$fq['fees'] + (int)$fq['tax']) . ' is ' . money((int)$fq['total']) . ', but the wallet holds ' . money((int)$wl['balance']) . '.' . ($max ? ' The most you can send now is ' . money($max) . '.' : ' The balance is too low to send.'));
+    }
     $id = dw_start($amount, $phone, (int)$u['id']);
-    try { pay_ensure_schema(); if ($fq = daraza_fees($amount)) q('UPDATE daraza_withdrawals SET fee = ? WHERE id = ?', [(int)$fq['fees'] + (int)$fq['tax'], $id]); } catch (Throwable $e) {}
+    try { pay_ensure_schema(); if ($fq) q('UPDATE daraza_withdrawals SET fee = ? WHERE id = ?', [(int)$fq['fees'] + (int)$fq['tax'], $id]); } catch (Throwable $e) {}
     audit('withdraw.start', money($amount) . ' to ' . $phone);
     flash('Withdrawal of ' . money($amount) . ' to ' . $phone . ' is being sent. Refresh in a moment to see the result.');
     daraza_respond_then([], fn() => dw_run($id), url(wd_back()));
