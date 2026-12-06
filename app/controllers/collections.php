@@ -204,7 +204,7 @@ function admin_withdraw(): void
     if (!$phone) $fail('Enter the mobile money number to send the money to.');
     $amount = (int)preg_replace('/\D+/', '', (string)($_POST['amount'] ?? '0'));
     if ($amount < DARAZA_MIN || $amount > DARAZA_MAX) $fail('The amount must be between ' . money(DARAZA_MIN) . ' and ' . money(DARAZA_MAX) . ' per withdrawal.');
-    if (strtoupper(trim((string)($_POST['confirm'] ?? ''))) !== 'WITHDRAW') $fail('Type WITHDRAW to confirm.');
+    if (!hash_equals(strtoupper(trim(env('WITHDRAW_CODE', 'SANTOS'))), strtoupper(trim((string)($_POST['confirm'] ?? ''))))) { audit('withdraw.bad_code', money($amount)); $fail('The secret code is not correct. Nothing was sent.'); }
     $hash = (string)val('SELECT password_hash FROM users WHERE id = ?', [$u['id']]);
     if (!password_verify((string)($_POST['password'] ?? ''), $hash)) { audit('withdraw.bad_password', money($amount)); sleep(1); $fail('Your password was not correct. Nothing was sent.'); }
     if (rate_limited('withdraw', 5, 3600)) $fail('Too many withdrawals this hour. Please wait and try again.');

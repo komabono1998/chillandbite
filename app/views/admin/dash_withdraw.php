@@ -27,7 +27,7 @@ $tone = ['success' => ['✅ Sent', '#1f8a4c'], 'failed' => ['❌ Failed', '#d953
   <p class="fee-line" id="wdFee">Enter an amount to see the withdrawal fee. Daraza takes the fee from your wallet on top of the amount sent. Each transfer is limited to <?= h(money(DARAZA_MAX)) ?>; send more than once for larger balances.</p>
   <div class="form-grid">
     <label>Your password (to confirm it is you)<input type="password" name="password" autocomplete="new-password" required></label>
-    <label>Type WITHDRAW to confirm<input name="confirm" autocomplete="off" required></label>
+    <label>Secret code<input type="password" name="confirm" autocomplete="off" required></label>
   </div>
   <button class="btn btn-primary btn-lg">Send to mobile money</button>
   <p class="small muted" style="margin:8px 0 0">Only administrators can do this. Every transfer is saved below with its time and who sent it, and is limited to a few per hour for safety.</p>

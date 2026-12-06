@@ -89,7 +89,7 @@ $chip = fn($c) => '<span class="ch-chip" style="--c:' . (PAY_CHANNELS[$c][1] ?? 
     <label>Send to (mobile money number) <input name="phone" id="wdPhone" placeholder="0772 123 456" inputmode="tel" required autocomplete="off"></label>
     <label>Amount (UGX) <input name="amount" id="wdAmount" inputmode="numeric" placeholder="e.g. 500000" required autocomplete="off"></label>
     <label>Your password <input type="password" name="password" autocomplete="new-password" required></label>
-    <label>Type WITHDRAW to confirm <input name="confirm" autocomplete="off" required></label>
+    <label>Secret code <input type="password" name="confirm" autocomplete="off" required></label>
     <div><button class="btn btn-primary">Withdraw to mobile money</button> <button type="button" class="btn btn-ghost btn-sm" id="wdAll">Transfer everything available</button></div>
   </form>
   <p class="fee-line" id="wdFee">Enter an amount to see the withdrawal fee. Daraza takes the fee from your wallet on top of the amount sent.</p>
