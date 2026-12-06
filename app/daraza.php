@@ -100,8 +100,9 @@ function daraza_call(string $endpoint, int $method, int $amount, string $phone, 
     $body = curl_exec($c);
     $errno = curl_errno($c);
     $http = (int)curl_getinfo($c, CURLINFO_HTTP_CODE);
+    $cerr = curl_error($c);
     curl_close($c);
-    if ($body === false) {
+    daraza_log($endpoint, $method, $amount, $phone, $http, $errno, $cerr, $body);    if ($body === false) {
         // could not connect at all: nothing was sent. Any other failure (timeout) leaves the result unknown.
         if (in_array($errno, [CURLE_COULDNT_RESOLVE_HOST, CURLE_COULDNT_CONNECT, CURLE_SSL_CONNECT_ERROR], true)) return ['failed', 'The payment service could not be reached. Please try again in a few minutes.', null];
         return ['unconfirmed', 'No answer from the payment service.', null];
@@ -112,9 +113,23 @@ function daraza_call(string $endpoint, int $method, int $amount, string $phone, 
     if (strcasecmp((string)($j['code'] ?? ''), 'Success') === 0) return ['success', (string)($j['message'] ?? 'Payment successful'), $rid];
     if (in_array($http, [401, 403, 404, 405], true)) { error_log('daraza: request refused (HTTP ' . $http . '): ' . mb_substr((string)($j['details'] ?? ''), 0, 200)); return ['failed', 'Online payments are temporarily unavailable. Please pay through WhatsApp or call us.', $rid]; }
     if ($http >= 500) return ['unconfirmed', 'The payment service had an error (HTTP ' . $http . ').', $rid];
-    return ['failed', (string)($j['details'] ?? $j['message'] ?? 'The payment was not completed.'), $rid];
+    $why = (string)($j['details'] ?? $j['message'] ?? 'The payment was not completed.');
+    if ($endpoint === 'remit') $why = mb_substr($why . ' (HTTP ' . $http . ', code ' . (string)($j['code'] ?? '?') . ')', 0, 250);   // admins see Daraza's own wording and status
+    return ['failed', $why, $rid];
 }
-
+/** Keep what Daraza answered, one line per call, in storage/logs/daraza.log (never the API key). For finding out why a payment or withdrawal failed. */
+function daraza_log(string $endpoint, int $method, int $amount, string $phone, int $http, int $errno, string $cerr, $body): void
+{
+    try {
+        $dir = ROOT . '/storage/logs';
+        if (!is_dir($dir)) @mkdir($dir, 0775, true);
+        $file = $dir . '/daraza.log';
+        if (is_file($file) && filesize($file) > 1048576) @rename($file, $dir . '/daraza.old.log');
+        $line = json_encode(['t' => date('c'), 'call' => $endpoint, 'net' => $method, 'amount' => $amount, 'phone' => '***' . substr($phone, -3), 'http' => $http,
+            'curl' => $errno ? $errno . ' ' . $cerr : null, 'reply' => $body === false ? null : mb_substr((string)$body, 0, 1500)], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        @file_put_contents($file, $line . "\n", FILE_APPEND | LOCK_EX);
+    } catch (Throwable $e) { /* logging must never break a payment */ }
+}
 /* ---------- Payment channels (which route a payment came through) ---------- */
 /** Make sure payments.channel exists on a database that was set up before it was added. */
 function pay_ensure_schema(): void
