@@ -207,3 +207,58 @@
     </div>
   </div>
 </section>
+
+<?php /* Big pop-up inviting visitors to the WhatsApp group. Shown on the home page until midnight on 6 December 2026 (Kampala time). */
+$waEnd = strtotime('2026-12-07 00:00:00'); $waLink = (string)setting('whatsapp_group', '');
+if ($waLink !== '' && time() < $waEnd): ?>
+<style>
+.wap{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,8,5,.78);backdrop-filter:blur(4px)}
+.wap.on{display:flex;animation:wapIn .35s ease}
+@keyframes wapIn{from{opacity:0}to{opacity:1}}
+.wap-card{position:relative;width:min(560px,100%);max-height:94vh;overflow:auto;border-radius:22px;background:linear-gradient(160deg,#1b1610,#0e0b07 70%);color:#fff;text-align:center;padding:34px 28px 28px;border:2px solid #f6b319;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.wap-card img.wap-logo{width:120px;margin:0 auto 10px}
+.wap-ic{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 0 0 10px rgba(37,211,102,.18)}
+.wap-card h2{font-size:clamp(1.7rem,6vw,2.5rem);line-height:1.1;margin:0 0 10px;color:#fff}
+.wap-card h2 span{color:#f6b319}
+.wap-card p{margin:0 0 16px;font-size:1.02rem;color:#e6dccb}
+.wap-go{display:block;background:#25d366;color:#06240f!important;font-weight:800;font-size:1.2rem;padding:16px 20px;border-radius:14px;text-decoration:none;box-shadow:0 8px 24px rgba(37,211,102,.35)}
+.wap-go:hover{background:#2be071}
+.wap-x{position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;cursor:pointer;line-height:1}
+.wap-x:hover{background:rgba(255,255,255,.25)}
+.wap-skip{margin-top:12px;background:none;border:0;color:#bdb2a0;font-size:.9rem;text-decoration:underline;cursor:pointer}
+.wap-left{display:inline-block;margin-top:14px;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:#f6b319;font-weight:700}
+</style>
+<div class="wap" id="wap" role="dialog" aria-modal="true" aria-labelledby="wapT" hidden>
+  <div class="wap-card">
+    <button class="wap-x" type="button" id="wapX" aria-label="Close">&times;</button>
+    <img class="wap-logo" src="<?= h(brand_logo()) ?>" alt="Chill &amp; Bite MEATINGS" width="120" height="95">
+    <div class="wap-ic" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 32 32" fill="#fff"><path d="M16 3C9 3 3.3 8.6 3.3 15.5c0 2.3.6 4.4 1.8 6.3L3 29l7.4-1.9c1.8 1 3.7 1.5 5.6 1.5 7 0 12.7-5.6 12.7-12.5S23 3 16 3zm0 22.9c-1.8 0-3.5-.5-5-1.4l-.4-.2-4.4 1.1 1.2-4.2-.3-.4a10 10 0 0 1-1.6-5.3C5.5 9.9 10.2 5.3 16 5.3s10.500 4.600 10.500 10.200S21.800 25.900 16 25.900zm5.800-7.600c-.3-.2-1.900-.9-2.200-1-.3-.1-.5-.2-.7.2-.2.300-.8 1-.9 1.200-.2.200-.3.200-.6.100-.3-.2-1.300-.5-2.500-1.500-.9-.8-1.500-1.800-1.700-2.100-.2-.3 0-.5.100-.6l.5-.5c.1-.2.2-.3.300-.5.1-.2 0-.4 0-.5 0-.2-.7-1.700-1-2.300-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.100-.8.400-.3.300-1 1-1 2.500s1.100 2.900 1.200 3.100c.2.200 2.100 3.300 5.200 4.500 3.100 1.200 3.100.8 3.600.8.600-.1 1.900-.8 2.100-1.500.3-.7.300-1.400.2-1.500-.1-.2-.3-.2-.6-.4z"/></svg></div>
+    <h2 id="wapT">Join the Chill &amp; Bite <span>WhatsApp group</span></h2>
+    <p>Be first to hear about events, table offers, line-ups and announcements. Tap the button and you are in.</p>
+    <a class="wap-go" id="wapGo" href="<?= h($waLink) ?>" target="_blank" rel="noopener">Join the WhatsApp group</a>
+    <span class="wap-left" id="wapLeft">Open today only</span>
+    <div><button class="wap-skip" type="button" id="wapSkip">Maybe later</button></div>
+  </div>
+</div>
+<script>
+(function () {
+  var box = document.getElementById('wap'), end = <?= (int)$waEnd ?> * 1000, left = document.getElementById('wapLeft'), shown = false;
+  function pad(n) { return ('0' + n).slice(-2); }
+  function tick() {
+    var s = Math.floor((end - Date.now()) / 1000);
+    if (s <= 0) { box.classList.remove('on'); box.hidden = true; return; }
+    left.textContent = 'Invitation closes at midnight: ' + pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60);
+  }
+  function close() { box.classList.remove('on'); box.hidden = true; document.body.style.overflow = ''; try { sessionStorage.setItem('wapClosed', '1'); } catch (e) {} }
+  var closed = false; try { closed = sessionStorage.getItem('wapClosed') === '1'; } catch (e) {}
+  if (!closed && Date.now() < end) {
+    setTimeout(function () { box.hidden = false; box.classList.add('on'); document.body.style.overflow = 'hidden'; tick(); setInterval(tick, 1000); document.getElementById('wapGo').focus(); }, 800);
+  }
+  document.getElementById('wapX').addEventListener('click', close);
+  document.getElementById('wapSkip').addEventListener('click', close);
+  document.getElementById('wapGo').addEventListener('click', function () { setTimeout(close, 300); });
+  box.addEventListener('click', function (e) { if (e.target === box) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script>
+<?php endif; ?>
