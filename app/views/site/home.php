@@ -1,5 +1,33 @@
 <?php $reserve = $next ? url('events/' . $next['slug'] . '/reserve') : url('events'); ?>
 <?php $flyer = !empty($next['poster']) ? $next['poster'] : ($next_date->format('Y-m-d') === '2026-12-06' ? 'img/flyer-dec-6-2026.jpg' : ''); ?>
+<?php /* Memorial notice for Dr. Lawrence Ogweng, at the top of the home page until 21 December 2026 */ if (time() < strtotime('2026-12-22 00:00:00')): $memImg = asset('img/memorial-dr-lawrence-ogweng.jpg'); ?>
+<style>
+.mem{background:radial-gradient(ellipse at 50% 0,#2f2921,#0e0c09 70%);color:#f4eee2;padding:40px 0;border-bottom:2px solid #b9985a}
+.mem-in{display:flex;flex-wrap:wrap;gap:32px;align-items:center;justify-content:center}
+.mem-pic{flex:0 1 340px;display:block;border:1px solid rgba(185,152,90,.6);padding:6px;border-radius:6px}
+.mem-pic img{display:block;width:100%;height:auto}
+.mem-txt{flex:1 1 320px;max-width:560px;text-align:center}
+.mem-kick{letter-spacing:.34em;text-transform:uppercase;font-size:.8rem;font-weight:700;color:#d9bd82;margin:0 0 8px}
+.mem h2{color:#fff;font-size:clamp(1.8rem,5vw,2.7rem);margin:0 0 12px;line-height:1.12}
+.mem p{color:#e4dccd;margin:0 0 14px}
+.mem-sign{color:#d9bd82!important;font-weight:600;font-size:.9rem}
+.mem-btn{display:inline-block;border:1px solid #d9bd82;color:#f0d9a4!important;border-radius:999px;padding:10px 20px;text-decoration:none;font-weight:600;font-size:.92rem}
+.mem-btn:hover{background:#d9bd82;color:#17140f!important}
+</style>
+<section class="mem" aria-labelledby="memT">
+  <div class="wrap mem-in">
+    <a class="mem-pic" href="<?= h($memImg) ?>" data-lightbox aria-label="Enlarge the memorial notice"><img src="<?= h($memImg) ?>" alt="In loving memory of Dr. Lawrence Ogweng, from the Management of Chill and Bite" width="1080" height="1350"></a>
+    <div class="mem-txt">
+      <p class="mem-kick">In Loving Memory</p>
+      <h2 id="memT">Dr. Lawrence Ogweng</h2>
+      <p>It is with deep sorrow and heavy hearts that we mourn the passing of our colleague, Dr. Lawrence Ogweng, from our Lira Team at Lavington Park, who tragically lost his life in an accident while returning to Lira from Gulu.</p>
+      <p>Our thoughts and prayers are with his family, friends and colleagues, and with our colleagues receiving medical attention in hospital. May God grant them healing, and grant Dr. Lawrence eternal rest.</p>
+      <p class="mem-sign">Management, Chill and Bite</p>
+      <a class="mem-btn" href="<?= h($memImg) ?>" download="Dr-Lawrence-Ogweng-memorial.jpg">Download the notice</a>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
 <section class="hero">
   <div class="hero-slides" aria-hidden="true"><?php $slides = !empty($hero_photos) ? array_map('upload_url', $hero_photos) : array_map('photo', [44, 3, 6, 41, 18]); foreach ($slides as $i => $src): ?><div style="background-image:url('<?= h($src) ?>');animation-delay:<?= $i * 6 - 2 ?>s"></div><?php endforeach; ?></div>
   <div class="wrap hero-in<?= $flyer ? ' has-pf' : '' ?>">
