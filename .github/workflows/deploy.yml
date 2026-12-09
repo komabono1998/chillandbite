@@ -11,13 +11,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Deploy via FTP
+      - name: Deploy via SFTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USERNAME }}
           password: ${{ secrets.SSH_PASSWORD }}
-          server-dir: /domains/chillandbitemeating.com/public_html/
+          port: 65002
+          protocol: sftp
+          server-dir: /home/u850523537/domains/chillandbitemeating.com/public_html/
           exclude: |
             **/.git*
             **/.git*/**
