@@ -189,11 +189,38 @@ function events_seed_dec6(): void
     } catch (Throwable $e) { error_log('events_seed_dec6: ' . $e->getMessage()); }
 }
 
+/** The 20 December 2026 Lira edition: Captain Morgan x Chill and Bite MEATINGS, Lavington Park. Runs once. */
+function events_seed_dec20(): void
+{
+    if (setting('seed_dec20', '') === '1') return;
+    try {
+        if (!(int)val("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'events'")) return;
+        rates_ensure_cols();
+        $cat = val("SELECT id FROM event_categories WHERE slug = 'chill-bite-meatings'");
+        $id = (int)val("SELECT id FROM events WHERE DATE(start_at) = '2026-12-20' AND status <> 'cancelled' ORDER BY (category_id <=> ?) DESC, id LIMIT 1", [$cat ?: null]);
+        $short = 'Sunday 20th December at Lavington Park, Lira, gates open 12 PM. Dress code: All White Affairs. Sponsored by Captain Morgan.';
+        $desc  = "Owakabi & The Geng present Chill & Bite MEATINGS.\n\nSunday 20th December 2026 at Lavington Park, Lira. Gates open at 12 PM.\n\nDress code: All White Affairs. Sponsored by Captain Morgan.\n\nHosted by MC Kash Owakabi.\n\nReservations: www.chillandbitemeating.com or call 0768202585.";
+        if (!$id) {
+            q("INSERT INTO events (category_id, title, slug, short_desc, description, poster, venue, location, start_at, status, booking_mode, featured) VALUES (?,?,?,?,?,?,?,?,?,'published','instant',1)",
+              [$cat ?: null, 'Chill & Bite MEATINGS: Lira — All White Affairs', unique_slug('events', 'chill-bite-meatings-lira-dec-2026'), $short, $desc,
+               'img/flyer-dec-20-2026-lira.jpg', 'Lavington Park', 'Lira, Uganda', '2026-12-20 12:00:00']);
+            $id = (int)val('SELECT LAST_INSERT_ID()');
+        } else {
+            q("UPDATE events SET title = ?, short_desc = ?, description = ?, poster = 'img/flyer-dec-20-2026-lira.jpg', venue = 'Lavington Park', location = 'Lira, Uganda', start_at = '2026-12-20 12:00:00', status = 'published', featured = 1 WHERE id = ?",
+              ['Chill & Bite MEATINGS: Lira — All White Affairs', $short, $desc, $id]);
+        }
+        if (!val("SELECT id FROM event_reservation_options WHERE event_id = ? AND type = 'table'", [$id]))
+            q("INSERT INTO event_reservation_options (event_id, type, price_per_guest, min_guests, max_guests) VALUES (?, 'table', 0, 1, 15)", [$id]);
+        save_setting('seed_dec20', '1');
+    } catch (Throwable $e) { error_log('events_seed_dec20: ' . $e->getMessage()); }
+}
+
 /* ================= Pages ================= */
 function page_home(): void
 {
     events_seed_nov29();
     events_seed_dec6();
+    events_seed_dec20();
     events_flyer_swap();
     // Hero/featured card is the next monthly Chill & Bite; other upcoming events (any category) follow it.
     $events = upcoming_events(8);

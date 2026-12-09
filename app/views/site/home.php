@@ -1,5 +1,5 @@
 <?php $reserve = $next ? url('events/' . $next['slug'] . '/reserve') : url('events'); ?>
-<?php $flyer = !empty($next['poster']) ? $next['poster'] : ($next_date->format('Y-m-d') === '2026-12-06' ? 'img/flyer-dec-6-2026.jpg' : ''); ?>
+<?php $flyer = !empty($next['poster']) ? $next['poster'] : ($next_date->format('Y-m-d') === '2026-12-20' ? 'img/flyer-dec-20-2026-lira.jpg' : ($next_date->format('Y-m-d') === '2026-12-06' ? 'img/flyer-dec-6-2026.jpg' : '')); ?>
 <?php /* Memorial notice for Dr. Lawrence Ogweng, at the top of the home page until 21 December 2026 */ if (time() < strtotime('2026-12-22 00:00:00')): $memImg = asset('img/memorial-dr-lawrence-ogweng.jpg'); ?>
 <style>
 .mem{background:radial-gradient(ellipse at 50% 0,#2f2921,#0e0c09 70%);color:#f4eee2;padding:40px 0;border-bottom:2px solid #b9985a}
