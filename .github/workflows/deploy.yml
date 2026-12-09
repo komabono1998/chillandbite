@@ -14,15 +14,8 @@ jobs:
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USERNAME }}
-          password: ${{ secrets.SSH_PASSWORD }}
+          key: ${{ secrets.SSH_KEY }}
           port: 65002
           script: |
             cd /home/u850523537/domains/chillandbitemeating.com/public_html
-            if [ ! -d ".git" ]; then
-              git init
-              git remote add origin https://github.com/komabono1998/chillandbite.git
-              git fetch origin main
-              git reset --hard origin/main
-            else
-              git pull origin main
-            fi
+            git pull origin main
