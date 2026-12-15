@@ -1209,3 +1209,26 @@ body:has(.dj-player) .wa-fab{bottom:84px}
 .ad-admin{display:grid;gap:10px}.ad-admin-row{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:start;border:1px solid #e6dfd1;border-radius:12px;padding:10px;background:#fff}
 .ad-admin-row img{width:70px;height:99px;object-fit:cover;border-radius:8px}.ad-admin-row .actions{display:flex;gap:6px}
 @media(max-width:640px){.ad-admin-row{grid-template-columns:70px 1fr}.ad-admin-row .actions{grid-column:1/-1}.ad-card{flex-basis:130px}}
+
+/* ===== Mobile polish (Dec 2026): no sideways wiggle, menu, floating buttons, compact packages ===== */
+html{overflow-x:clip}
+.nav-toggle[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.nav-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+.nav-toggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+@media(max-width:1060px){
+  .nav.open{max-height:calc(100dvh - 120px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 18px 30px rgba(0,0,0,.45)}
+}
+@media(max-width:900px){
+  /* the WhatsApp button sits above the cookie notice instead of under it */
+  body:has(#cookie:not([hidden])) .wa-fab{bottom:104px}
+  .cookie{padding:10px 14px;font-size:.88rem}
+}
+@media(max-width:600px){
+  .rates-pk{grid-template-columns:1fr 1fr;gap:10px}
+  .rates-pk li{padding:10px 11px}
+  .rates-pk .rp-top{flex-direction:column;align-items:flex-start;gap:2px}
+  .rates-pk .rp-top b{font-size:.9rem;line-height:1.2}
+  .rates-pk .rp-price{font-size:.95rem}
+  .rates-pk .btn{align-self:stretch;padding:9px 8px;font-size:.84rem}
+  .ab-collage{min-height:300px}
+}

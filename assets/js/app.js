@@ -9,6 +9,7 @@
       var open = nav.classList.toggle('open');
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
+    nav.addEventListener('click', function (e) { if (e.target.closest('a') && nav.classList.contains('open')) { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); } });
   }
 
   // Cookie notice (essential cookies only; remembers dismissal locally)

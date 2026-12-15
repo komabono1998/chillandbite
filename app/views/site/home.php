@@ -117,7 +117,7 @@
       <ul class="rates-pk"><?php foreach ($homePk as $p): $ad = (int)($p['admits'] ?? 0); ?>
         <li><div class="rp-top"><b><?= h($p['name']) ?></b><span class="rp-price"><?= h(money($p['price'])) ?></span></div>
           <small><?= $ad === 1 ? 'per person' : ($ad > 1 ? 'table of ' . $ad : 'per table') ?></small>
-          <?php if (($pl = pk_perk_list($p['perks'] ?? ''))): ?><p><?= h(implode(' + ', $pl)) ?></p><?php endif; ?>
+          <?php if (($pl = pk_perk_list($p['perks'] ?? '')) && !preg_match('/^(table of \d+ people|single entry)$/i', implode(' ', $pl))): ?><p><?= h(implode(' + ', $pl)) ?></p><?php endif; ?>
           <a class="btn btn-primary btn-sm" href="<?= h(url('events/' . $next['slug'] . '/reserve') . '?type=table&package=' . rawurlencode($p['name'])) ?>"><?= cth('home.packages.button') ?></a></li>
       <?php endforeach; ?></ul>
     </div>
