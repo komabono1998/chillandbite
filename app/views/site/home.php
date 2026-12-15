@@ -1,5 +1,6 @@
 <?php $reserve = $next ? url('events/' . $next['slug'] . '/reserve') : url('events'); ?>
-<?php $flyer = !empty($next['poster']) ? $next['poster'] : ($next_date->format('Y-m-d') === '2026-12-20' ? 'img/flyer-dec-20-2026-lira.jpg' : ($next_date->format('Y-m-d') === '2026-12-06' ? 'img/flyer-dec-6-2026.jpg' : '')); ?>
+<?php $isDec20 = $next_date->format('Y-m-d') === '2026-12-20'; ?>
+<?php $flyer = !empty($next['poster']) ? $next['poster'] : ($next_date->format('Y-m-d') === '2026-12-20' ? 'img/flyer-dec-20-2026-lira-tickets.jpg' : ($next_date->format('Y-m-d') === '2026-12-06' ? 'img/flyer-dec-6-2026.jpg' : '')); ?>
 <section class="hero">
   <div class="hero-slides" aria-hidden="true"><?php $slides = !empty($hero_photos) ? array_map('upload_url', $hero_photos) : array_map('photo', [44, 3, 6, 41, 18]); foreach ($slides as $i => $src): ?><div style="background-image:url('<?= h($src) ?>');animation-delay:<?= $i * 6 - 2 ?>s"></div><?php endforeach; ?></div>
   <div class="wrap hero-in<?= $flyer ? ' has-pf' : '' ?>">
@@ -38,7 +39,10 @@
         <dt>Venue</dt><dd><?= $ev ? h($next['venue'] . ', ' . $next['location']) : cth('home.panel.venue') ?></dd>
         <dt>Schedule</dt><dd><?= $ev && $next_date->format('j') > 7 ? h($next_date->format('l, j F Y') . ' (special edition)') : cth('home.panel.schedule') ?></dd>
         <dt>Starting time</dt><dd><?= $ev ? h($next_date->format('g:i A')) : cth('home.panel.time') ?></dd>
-        <dt>Host</dt><dd><?= cth('home.panel.host') ?></dd>
+        <dt>Host</dt><dd><?= $isDec20 ? 'MC Kash Owakabi &amp; Shakira' : cth('home.panel.host') ?></dd>
+        <?php if ($isDec20): ?><dt>DJs</dt><dd>DJ BigVal The Captain, DJ Joelfresh, DJ Drey, DJ Shad</dd>
+        <dt>Dress code</dt><dd>All White Affairs</dd>
+        <dt>Reservations</dt><dd><a href="https://wa.me/256768202585" target="_blank" rel="noopener">WhatsApp 0768202585</a></dd><?php endif; ?>
       </dl>
       </div>
     </aside>
@@ -103,10 +107,10 @@
 </section>
 <?php endif; ?>
 
-<?php $homePk = $next ? event_packages((int)$next['id']) : []; if ($homePk): ?>
+<?php $homePk = $next ? event_packages((int)$next['id']) : []; if ($homePk): $ratesImg = $isDec20 && $flyer ? upload_url($flyer) : cti('home.packages.photo'); ?>
 <section class="section section-dark rates-section" id="packages">
   <div class="wrap rates-grid">
-    <a class="rates-flyer" href="<?= h(cti('home.packages.photo')) ?>" data-lightbox><img src="<?= h(cti('home.packages.photo')) ?>" alt="<?= h($next['title']) ?>: packages and rates" loading="lazy" decoding="async"></a>
+    <a class="rates-flyer" href="<?= h($ratesImg) ?>" data-lightbox><img src="<?= h($ratesImg) ?>" alt="<?= h($next['title']) ?>: packages and rates" loading="lazy" decoding="async"></a>
     <div class="rates-list">
       <span class="eyebrow gold"><?= cth('home.packages.eyebrow') ?></span><h2><?= cth('home.packages.heading') ?></h2>
       <p class="lead"><?= cth('home.packages.intro') ?></p>

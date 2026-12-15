@@ -215,12 +215,46 @@ function events_seed_dec20(): void
     } catch (Throwable $e) { error_log('events_seed_dec20: ' . $e->getMessage()); }
 }
 
+/** The full 20 December flyer with tickets: DJ line-up, co-host Shakira and the seven ticket rates. Runs once and sets the event to match the flyer. Packages that already have bookings are never deleted. */
+function events_seed_dec20_v2(): void
+{
+    if (setting('seed_dec20_v2', '') === '1') return;
+    try {
+        if (!(int)val("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'events'")) return;
+        $cat = val("SELECT id FROM event_categories WHERE slug = 'chill-bite-meatings'");
+        $id = (int)val("SELECT id FROM events WHERE DATE(start_at) = '2026-12-20' AND status <> 'cancelled' ORDER BY (category_id <=> ?) DESC, id LIMIT 1", [$cat ?: null]);
+        if (!$id) return;
+        rates_ensure_cols();
+        $flyer = 'img/flyer-dec-20-2026-lira-tickets.jpg';
+        $short = 'Sunday 20th December at Lavington Park, Lira, from 12 PM. Dress code: All White Affairs. DJ BigVal The Captain, DJ Joelfresh, DJ Drey and DJ Shad. Hosted by MC Kash Owakabi & Shakira.';
+        $desc  = "Captain Morgan presents Chill & Bite MEATINGS.\n\nSunday 20th December 2026 at Lavington Park, Lira, from 12 PM.\n\nDress code: All White Affairs.\n\nMusic by DJ BigVal The Captain, DJ Joelfresh, DJ Drey and DJ Shad.\n\nHosted by MC Kash Owakabi & Shakira.\n\nTickets: Singles 20K, Silver (4) 200K, Silver Pro (4) 300K, Gold (6) 400K, Gold Pro (6) 500K, Platinum (8) 1M, Platinum Pro (10) 1.5M.\n\nReservations: www.chillandbitemeating.com or WhatsApp 0768202585.\n\nIt's mucking delicious! Strictly 18+.";
+        q("UPDATE events SET short_desc = ?, description = ?, poster = ?, venue = 'Lavington Park', location = 'Lira, Uganda', start_at = '2026-12-20 12:00:00', status = 'published', featured = 1 WHERE id = ?", [$short, $desc, $flyer, $id]);
+        $pk = [['Singles', 20000, 1, 'Single entry'], ['Silver Package', 200000, 4, 'Table of 4 people'], ['Silver Pro Package', 300000, 4, 'Table of 4 people'], ['Gold Package', 400000, 6, 'Table of 6 people'],
+               ['Gold Pro Package', 500000, 6, 'Table of 6 people'], ['Platinum Package', 1000000, 8, 'Table of 8 people'], ['Platinum Pro Package', 1500000, 10, 'Table of 10 people']];
+        foreach ($pk as $i => [$n, $price, $ad, $perks]) {
+            if (val('SELECT id FROM event_packages WHERE event_id = ? AND name = ?', [$id, $n])) q('UPDATE event_packages SET price = ?, admits = ?, perks = ?, sort = ? WHERE event_id = ? AND name = ?', [$price, $ad, $perks, $i, $id, $n]);
+            else q('INSERT INTO event_packages (event_id, name, price, admits, perks, sort) VALUES (?,?,?,?,?,?)', [$id, $n, $price, $ad, $perks, $i]);
+        }
+        $names = array_column($pk, 0);
+        foreach (rows('SELECT name FROM event_packages WHERE event_id = ?', [$id]) as $r)
+            if (!in_array($r['name'], $names, true) && !(int)val('SELECT COUNT(*) FROM reservations WHERE event_id = ? AND package = ?', [$id, $r['name']])) q('DELETE FROM event_packages WHERE event_id = ? AND name = ?', [$id, $r['name']]);
+        if (!val("SELECT id FROM event_reservation_options WHERE event_id = ? AND type = 'table'", [$id]))
+            q("INSERT INTO event_reservation_options (event_id, type, price_per_guest, min_guests, max_guests) VALUES (?, 'table', 0, 1, 15)", [$id]);
+        gallery_ensure_cols();
+        $album = (int)val("SELECT id FROM gallery_albums WHERE slug = 'event-flyers'");
+        if (!$album) { q("INSERT INTO gallery_albums (name, slug) VALUES ('Event flyers', 'event-flyers')"); $album = (int)val('SELECT LAST_INSERT_ID()'); }
+        if (!val('SELECT id FROM gallery_images WHERE file = ?', [$flyer])) q('INSERT INTO gallery_images (album_id, file, caption) VALUES (?,?,?)', [$album, $flyer, 'Official flyer: Sunday 20th December, Lavington Park, Lira']);
+        save_setting('seed_dec20_v2', '1');
+    } catch (Throwable $e) { error_log('events_seed_dec20_v2: ' . $e->getMessage()); }
+}
+
 /* ================= Pages ================= */
 function page_home(): void
 {
     events_seed_nov29();
     events_seed_dec6();
     events_seed_dec20();
+    events_seed_dec20_v2();
     events_flyer_swap();
     // Hero/featured card is the next monthly Chill & Bite; other upcoming events (any category) follow it.
     $events = upcoming_events(8);
