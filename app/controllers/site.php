@@ -273,7 +273,7 @@ function page_home(): void
         'sponsors' => rows('SELECT * FROM sponsors WHERE active = 1 ORDER BY FIELD(tier,"title","gold","silver","partner"), name'),
         'gallery' => wall_photos(36),
         'gallery_total' => count(gallery_existing(rows('SELECT file FROM gallery_images WHERE hidden = 0'))),
-        'advert' => advert_slides(),
+        'advert' => [],   // "Now showing" carousel switched off (it still advertised the past 6 December event). Restore with advert_slides().
         'hero_photos' => array_slice(array_column(gallery_existing(rows('SELECT file FROM gallery_images WHERE hero = 1 AND hidden = 0 ORDER BY id DESC LIMIT 15')), 'file'), 0, 5),
         'comedy_events' => upcoming_events(2, 'laugh-with-owakabi-comedy-shows'),
     ]);
