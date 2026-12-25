@@ -26,6 +26,7 @@ require __DIR__ . '/app/controllers/gentickets.php';
 require __DIR__ . '/app/controllers/analytics.php';
 require __DIR__ . '/app/controllers/gallery.php';
 require __DIR__ . '/app/controllers/adverts.php';
+require __DIR__ . '/app/controllers/popups.php';
 require __DIR__ . '/app/controllers/dashboard.php';
 
 header('X-Frame-Options: SAMEORIGIN');
@@ -157,6 +158,9 @@ $routes = [
     ['GET',  'admin/advertising',    'admin_advertising'],
     ['POST', 'admin/advertising',    'admin_advertising_save'],
     ['POST', 'admin/adverts',        'admin_adverts_save'],
+    ['GET',  'admin/popups',         'admin_popups'],
+    ['POST', 'admin/popups',         'admin_popups_save'],
+    ['POST', 'popup/{id}/seen',      'page_popup_seen'],
     ['GET',  'admin/inquiries',      'admin_inquiries'],
     ['POST', 'admin/inquiries/{id}', 'admin_inquiry_update'],
     ['GET',  'admin/partners',       'admin_partners'],

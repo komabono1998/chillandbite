@@ -125,6 +125,7 @@ $pageDesc = $desc ?? setting('tagline');
   <?php endif; endif; ?>
 </footer>
 
+<?php require __DIR__ . '/popup.php'; ?>
 <div id="cookie" class="cookie" hidden>
   <p>We use only essential cookies to keep forms secure. <a href="<?= url('privacy') ?>">Learn more</a></p>
   <button class="btn btn-primary btn-sm" type="button" id="cookie-ok">OK</button>

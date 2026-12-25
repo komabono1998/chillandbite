@@ -10,6 +10,7 @@ $groups = [
         ['DJs & mixes', 'admin/djs', 'djs', '🎧'],
         ['Gallery', 'admin/gallery', 'gallery', '🖼️'],
         ['Sponsors & ads', 'admin/advertising', 'advertising', '📣'],
+        ['Pop-ups', 'admin/popups', 'advertising', '🪧'],
         ['Partner applications', 'admin/partners', 'advertising', '🤝'],
     ],
     'Operations' => [
