@@ -24,7 +24,7 @@ function seo_iso(?string $dt): ?string { return $dt ? date('Y-m-d\TH:i:s', strto
 /** The place an event happens at. */
 function seo_place(array $e): array
 {
-    return ['@type' => 'Place', 'name' => (string)($e['venue'] ?? setting('venue', 'Revelation Cottages')),
+    return ['@type' => 'Place', 'name' => (string)($e['venue'] ?? setting('venue', 'To be announced')),
         'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Gulu', 'addressRegion' => 'Northern Region', 'addressCountry' => 'UG', 'streetAddress' => (string)($e['location'] ?? 'Gulu City, Uganda')]];
 }
 function seo_event(array $e, array $packages = []): array

@@ -169,7 +169,7 @@ function admin_event_save(): void
     $status = in_array($_POST['status'] ?? '', ['draft', 'published', 'cancelled', 'archived'], true) ? $_POST['status'] : 'draft';
     $vals = [
         (int)($_POST['category_id'] ?? 0) ?: null, $title, post_str('short_desc', 300), (string)($_POST['description'] ?? ''),
-        post_str('venue', 190) ?: 'Revelation Cottages', post_str('location', 190) ?: 'Gulu City, Uganda',
+        post_str('venue', 190) ?: 'To be announced', post_str('location', 190) ?: (setting('location') ?: 'Uganda'),
         $start, $end, $status, $cap === '' ? null : max(0, (int)$cap),
         dt_in($_POST['reservation_opens'] ?? ''), dt_in($_POST['reservation_closes'] ?? ''),
         ($_POST['booking_mode'] ?? '') === 'approval' ? 'approval' : 'instant', empty($_POST['featured']) ? 0 : 1,

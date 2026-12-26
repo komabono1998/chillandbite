@@ -117,7 +117,7 @@ $ld = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_
         <ul class="ab-contact">
           <?php if (setting('contact_phone')): ?><li>📞 <a href="tel:<?= h(preg_replace('/\s+/', '', setting('contact_phone'))) ?>"><?= h(setting('contact_phone')) ?></a></li><?php endif; ?>
           <?php if (setting('contact_email')): ?><li>✉️ <a href="mailto:<?= h(setting('contact_email')) ?>"><?= h(setting('contact_email')) ?></a></li><?php endif; ?>
-          <li>📍 <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=<?= rawurlencode(setting('venue') . ' ' . setting('location')) ?>"><?= h(setting('venue')) ?>, <?= h(setting('location')) ?></a></li>
+          <?php if (stripos(setting('venue'), 'announced') === false): ?><li>📍 <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=<?= rawurlencode(setting('venue') . ' ' . setting('location')) ?>"><?= h(setting('venue')) ?>, <?= h(setting('location')) ?></a></li><?php else: ?><li>📍 <?= h(setting('venue')) ?>, <?= h(setting('location')) ?></li><?php endif; ?>
         </ul>
         <a class="btn btn-outline-dark btn-sm" href="<?= url('events') ?>"><?= cth('about.team.button') ?></a>
       </div>

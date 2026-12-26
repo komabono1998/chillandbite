@@ -248,6 +248,20 @@ function events_seed_dec20_v2(): void
     } catch (Throwable $e) { error_log('events_seed_dec20_v2: ' . $e->getMessage()); }
 }
 
+/** December 2026: Chill & Bite no longer operates from Revelation Cottages. The venue becomes "to be announced" and old wording is updated (once). Later admin edits are kept. */
+function site_venue_tba(): void
+{
+    if (setting('seed_venue_tba', '') === '1') return;
+    try {
+        if (in_array(setting('venue', ''), ['', 'Revelation Cottages'], true)) save_setting('venue', 'Venue to be announced');
+        if (in_array(setting('location', ''), ['', 'Gulu City, Uganda'], true)) save_setting('location', 'Gulu & Lira, Uganda');
+        q("UPDATE site_content SET `value` = REPLACE(`value`, ' at Revelation Cottages, Gulu City.', '.') WHERE `key` = 'about.story.p1'");
+        q("UPDATE site_content SET `value` = 'To be announced' WHERE `key` = 'home.panel.venue' AND `value` LIKE '%Revelation%'");
+        q('UPDATE site_content SET `value` = REPLACE(REPLACE(`value`, ?, ?), ?, ?) WHERE `value` LIKE ?', ['Usually on the first Sunday of every month at Revelation Cottages, Gulu City, with special editions in Lira (for example at Lavington Park).', 'Usually on the first Sunday of every month, in Gulu or Lira. The venue for each edition is announced on our Events page and social media.', 'The monthly lifestyle and corporate networking experience at Revelation Cottages.', 'The monthly lifestyle and corporate networking experience in Gulu and Lira.', '%Revelation Cottages%']);
+        save_setting('seed_venue_tba', '1');
+    } catch (Throwable $e) { error_log('site_venue_tba: ' . $e->getMessage()); }
+}
+
 /* ================= Pages ================= */
 function page_home(): void
 {
@@ -255,6 +269,7 @@ function page_home(): void
     events_seed_dec6();
     events_seed_dec20();
     events_seed_dec20_v2();
+    site_venue_tba();
     events_flyer_swap();
     // Hero/featured card is the next monthly Chill & Bite; other upcoming events (any category) follow it.
     $events = upcoming_events(8);

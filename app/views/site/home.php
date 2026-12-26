@@ -1,6 +1,34 @@
 <?php $reserve = $next ? url('events/' . $next['slug'] . '/reserve') : url('events'); ?>
 <?php $isDec20 = $next_date->format('Y-m-d') === '2026-12-20'; ?>
 <?php $flyer = !empty($next['poster']) ? $next['poster'] : ($next_date->format('Y-m-d') === '2026-12-20' ? 'img/flyer-dec-20-2026-lira-tickets.jpg' : ($next_date->format('Y-m-d') === '2026-12-06' ? 'img/flyer-dec-6-2026.jpg' : '')); ?>
+<?php /* Important announcement: Chill & Bite MEATINGS no longer operates from Revelation Cottages (December 2026) */ $annImg = asset('img/announcement-revelation-cottages.jpg'); ?>
+<style>
+.ann{background:linear-gradient(180deg,#fff8ec,#fbeedd);border-top:4px solid #7a1424;border-bottom:4px solid #e0a83a;padding:40px 0}
+.ann-in{display:flex;flex-wrap:wrap;gap:30px;align-items:center;justify-content:center}
+.ann-pic{flex:0 1 380px;display:block;border-radius:12px;overflow:hidden;box-shadow:0 14px 36px rgba(60,20,10,.22);border:1px solid #ead7b8}
+.ann-pic img{display:block;width:100%;height:auto}
+.ann-txt{flex:1 1 320px;max-width:560px;color:#2b1d14}
+.ann-kick{display:inline-flex;align-items:center;gap:8px;background:#7a1424;color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+.ann h2{color:#7a1424;font-size:clamp(1.6rem,4.6vw,2.4rem);line-height:1.15;margin:0 0 12px}
+.ann p{margin:0 0 12px;color:#3d2c20}
+.ann-key{background:#fff;border:2px solid #e0a83a;border-radius:12px;padding:12px 16px;font-weight:700;color:#7a1424}
+.ann-sign{font-weight:700;color:#7a1424!important}
+@media(max-width:600px){.ann{padding:28px 0}.ann-in{gap:20px}}
+</style>
+<section class="ann" id="announcement" aria-labelledby="annT">
+  <div class="wrap ann-in">
+    <a class="ann-pic" href="<?= h($annImg) ?>" data-lightbox aria-label="Enlarge the announcement"><img src="<?= h($annImg) ?>" alt="A note of appreciation and update from Chill and Bite MEATINGS to the management of Revelation Cottages" width="1170" height="1280" decoding="async"></a>
+    <div class="ann-txt">
+      <p class="ann-kick"><span aria-hidden="true">📢</span> Important announcement</p>
+      <h2 id="annT">A note of appreciation &amp; update</h2>
+      <p>On behalf of the entire Chill and Bite MEATINGS team, we sincerely thank the management of Revelation Cottages for providing us with a space to operate, and for the valuable business opportunities extended to us over the past year of service.</p>
+      <p class="ann-key">Chill and Bite MEATINGS will no longer be operating from Revelation Cottages moving forward.</p>
+      <p>We remain grateful for the partnership and the milestones achieved together, and wish Revelation Cottages continued growth, prosperity and success. <b>Our new venue will be announced soon</b>: follow our Events page and WhatsApp group for updates.</p>
+      <p class="ann-sign">Management, Chill and Bite MEATINGS</p>
+    </div>
+  </div>
+</section>
+
 <section class="hero">
   <div class="hero-slides" aria-hidden="true"><?php $slides = !empty($hero_photos) ? array_map('upload_url', $hero_photos) : array_map('photo', [44, 3, 6, 41, 18]); foreach ($slides as $i => $src): ?><div style="background-image:url('<?= h($src) ?>');animation-delay:<?= $i * 6 - 2 ?>s"></div><?php endforeach; ?></div>
   <div class="wrap hero-in<?= $flyer ? ' has-pf' : '' ?>">
@@ -48,6 +76,7 @@
     </aside>
   </div>
 </section>
+
 
 <?php /* Memorial notice for Dr. Lawrence Ogweng, below the hero until 21 December 2026 */ if (time() < strtotime('2026-12-22 00:00:00')): $memImg = asset('img/memorial-dr-lawrence-ogweng.jpg'); ?>
 <style>

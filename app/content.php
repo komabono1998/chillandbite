@@ -35,7 +35,7 @@ function site_pages(): array
                 'panel' => ['label' => 'Event information panel', 'fields' => [
                     $f('label', 'Panel title', 'text', 'Next experience'),
                     $f('event', 'Event name', 'text', 'Chill & Bite MEATINGS'),
-                    $f('venue', 'Venue', 'text', 'Revelation Cottages, Gulu City'),
+                    $f('venue', 'Venue', 'text', 'To be announced'),
                     $f('schedule', 'Schedule', 'text', 'Every first Sunday of the month'),
                     $f('time', 'Starting time', 'text', '12:00 PM'),
                     $f('host', 'Host', 'text', 'MC Kash Owakabi'),
@@ -122,7 +122,7 @@ function site_pages(): array
                 'story' => ['label' => 'Our story', 'fields' => [
                     $f('eyebrow', 'Small label', 'text', 'Our story'),
                     $f('heading', 'Heading', 'text', 'The story of Chill & Bite MEATINGS'),
-                    $f('p1', 'Paragraph 1', 'textarea', 'Chill & Bite MEATINGS is a premium lifestyle and entertainment experience held monthly in Gulu and Lira, with the main edition on the first Sunday of the month at Revelation Cottages, Gulu City. It brings together professionals, entrepreneurs, creatives, businesses and entertainment lovers for food, music, comedy, outdoor games and real conversations.'),
+                    $f('p1', 'Paragraph 1', 'textarea', 'Chill & Bite MEATINGS is a premium lifestyle and entertainment experience held monthly in Gulu and Lira, with the main edition on the first Sunday of the month. It brings together professionals, entrepreneurs, creatives, businesses and entertainment lovers for food, music, comedy, outdoor games and real conversations.'),
                     $f('p2', 'Paragraph 2', 'textarea', 'It is hosted by MC Kash Owakabi and organized by Owakabi & The Geng, a team passionate about building opportunities for Northern Uganda through shared experiences.'),
                     $f('quote', 'Highlighted line', 'text', 'Good food. Great people. Unforgettable connections.'),
                     $f('photo', 'Main photo', 'image', 'img/photos/photo-10.jpg'),
@@ -134,7 +134,7 @@ function site_pages(): array
                     $f('heading', 'Heading', 'text', 'One team, three ways to connect'),
                     $f('intro', 'Introduction', 'text', 'Beyond the monthly event, Owakabi & The Geng runs a small ecosystem of brands for Northern Uganda.'),
                     $f('cards', 'Cards (one per line: emoji | Title | text | page link | photo path)', 'lines',
-                        "🔥 | Chill & Bite MEATINGS | The monthly lifestyle and corporate networking experience at Revelation Cottages. | events | img/photos/photo-03.jpg\n" .
+                        "🔥 | Chill & Bite MEATINGS | The monthly lifestyle and corporate networking experience in Gulu and Lira. | events | img/photos/photo-03.jpg\n" .
                         "😂 | Laugh with Owakabi | Comedy shows, video highlights and performance bookings with MC Kash Owakabi. | laugh | img/photos/photo-12.jpg\n" .
                         "🤝 | Brand partnerships | Sponsorships, activations and advertising in front of an engaged audience. | advertise | img/photos/photo-42.jpg",
                         'Page link is a page name such as events, laugh or advertise. Photo path starts with img/photos/.'),
@@ -174,7 +174,7 @@ function site_pages(): array
                     $f('eyebrow', 'Small label', 'text', 'FAQ'),
                     $f('heading', 'Heading', 'text', 'Frequently asked questions'),
                     $f('items', 'Questions (one per line: Question | Answer)', 'lines',
-                        "When and where does Chill & Bite MEATINGS take place? | Usually on the first Sunday of every month at Revelation Cottages, Gulu City, with special editions in Lira (for example at Lavington Park). Gates open at 12:00 PM. Check the Events page for exact dates and places.\n" .
+                        "When and where does Chill & Bite MEATINGS take place? | Usually on the first Sunday of every month, in Gulu or Lira. The venue for each edition is announced on our Events page and social media. Gates open at 12:00 PM. Check the Events page for exact dates and places.\n" .
                         "How do I book a place or a table? | Open the event page and choose Reserve now. Pick a reservation type or a table package, enter your details and confirm. Your booking is approved by our team and your QR ticket is issued.\n" .
                         "How do I get my ticket? | Once your booking is confirmed we send your ticket by email or WhatsApp. You can also enter your booking reference on the Track your booking page to view or download it at any time.\n" .
                         "Can my company sponsor or exhibit? | Yes. Brands come to network and market their events, products and services. Apply on the Become a partner page or request an advertising proposal.\n" .
