@@ -1,6 +1,7 @@
 <?php $reserve = $next ? url('events/' . $next['slug'] . '/reserve') : url('events'); ?>
 <?php $isDec20 = $next_date->format('Y-m-d') === '2026-12-20'; ?>
 <?php $flyer = !empty($next['poster']) ? $next['poster'] : ($next_date->format('Y-m-d') === '2026-12-20' ? 'img/flyer-dec-20-2026-lira-tickets.jpg' : ($next_date->format('Y-m-d') === '2026-12-06' ? 'img/flyer-dec-6-2026.jpg' : '')); ?>
+<?php if ($flyer === 'img/flyer-gulu-2027-schedule.jpg') $flyer = ''; /* already shown in the programme update above */ ?>
 <?php /* Important announcement: Chill & Bite MEATINGS no longer operates from Revelation Cottages (December 2026) */ $annImg = asset('img/announcement-revelation-cottages.jpg'); ?>
 <style>
 .ann{background:linear-gradient(180deg,#fff8ec,#fbeedd);border-top:4px solid #7a1424;border-bottom:4px solid #e0a83a;padding:40px 0}
@@ -25,6 +26,47 @@
       <p class="ann-key">Chill and Bite MEATINGS will no longer be operating from Revelation Cottages moving forward.</p>
       <p>We remain grateful for the partnership and the milestones achieved together, and wish Revelation Cottages continued growth, prosperity and success. <b>Our new venue will be announced soon</b>: follow our Events page and WhatsApp group for updates.</p>
       <p class="ann-sign">Management, Chill and Bite MEATINGS</p>
+    </div>
+  </div>
+</section>
+
+<?php /* 2027 programme update: the "Upcoming events" flyer beside the live list of dates (each links to its event page) */
+$progImg = asset('img/flyer-gulu-2027-schedule.jpg'); $progEvents = array_slice(upcoming_events(12), 0, 8); ?>
+<style>
+.prog{background:radial-gradient(ellipse at 30% 0,#3a2a0c,#140f08 70%);color:#fff;padding:44px 0;border-bottom:3px solid #f6b319}
+.prog-in{display:flex;flex-wrap:wrap;gap:32px;align-items:center;justify-content:center}
+.prog-pic{flex:0 1 360px;display:block;border-radius:14px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,.55);border:2px solid rgba(246,179,25,.55)}
+.prog-pic img{display:block;width:100%;height:auto}
+.prog-txt{flex:1 1 330px;max-width:560px}
+.prog-kick{display:inline-block;background:#f6b319;color:#1a1206;border-radius:99px;padding:5px 13px;font-weight:800;font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px}
+.prog h2{color:#fff;font-size:clamp(1.6rem,4.6vw,2.4rem);line-height:1.12;margin:0 0 6px}
+.prog h2 span{color:#f6b319}
+.prog-sub{color:#e6dccb;margin:0 0 16px}
+.prog-list{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:9px}
+.prog-list a{display:flex;align-items:center;gap:14px;background:#0d0a06;border:1.5px solid rgba(246,179,25,.6);border-radius:12px;padding:8px 12px 8px 8px;color:#fff;text-decoration:none;transition:transform .15s,border-color .15s}
+.prog-list a:hover,.prog-list a:focus-visible{transform:translateX(3px);border-color:#f6b319}
+.prog-d{flex:0 0 58px;text-align:center;background:#c8161d;border-radius:9px;padding:5px 0;line-height:1}
+.prog-d b{display:block;font-size:1.45rem;font-weight:800}
+.prog-d small{display:block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.prog-t{min-width:0}
+.prog-t b{display:block;font-size:.98rem;line-height:1.25}
+.prog-t small{color:#cfc4b2;font-size:.82rem}
+@media(max-width:600px){.prog{padding:30px 0}.prog-in{gap:22px}.prog-d{flex-basis:52px}.prog-d b{font-size:1.25rem}}
+</style>
+<section class="prog" id="programme" aria-labelledby="progT">
+  <div class="wrap prog-in">
+    <a class="prog-pic" href="<?= h($progImg) ?>" data-lightbox aria-label="Enlarge the 2027 upcoming events flyer"><img src="<?= h($progImg) ?>" alt="Chill and Bite MEATINGS Gulu City upcoming events: 3 January, 7 February, Festival by the River 5 to 7 March, and 4 April. Bookings 0768202585." width="904" height="1280" decoding="async"></a>
+    <div class="prog-txt">
+      <p class="prog-kick">Update · 2027 programme</p>
+      <h2 id="progT">Gulu City: <span>upcoming events</span></h2>
+      <p class="prog-sub">Mark your calendar. Venues will be announced soon. Tap a date for details and to reserve.</p>
+      <?php if ($progEvents): ?><ul class="prog-list"><?php foreach ($progEvents as $pe): $pd = new DateTimeImmutable($pe['start_at']); ?>
+        <li><a href="<?= url('events/' . h($pe['slug'])) ?>"><span class="prog-d"><b><?= $pd->format('d') ?></b><small><?= $pd->format('M') ?></small></span><span class="prog-t"><b><?= h($pe['title']) ?></b><small><?= $pd->format('l') ?> · <?= $pd->format('g:i A') ?> · <?= h($pe['venue'] === 'To be announced' ? 'Venue to be announced' : $pe['venue']) ?></small></span></a></li>
+      <?php endforeach; ?></ul><?php endif; ?>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="<?= url('events') ?>?view=calendar&amp;month=2027-01">See the calendar</a>
+        <a class="btn btn-outline" href="tel:0768202585">Bookings: 0768202585</a>
+      </div>
     </div>
   </div>
 </section>

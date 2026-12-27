@@ -262,6 +262,43 @@ function site_venue_tba(): void
     } catch (Throwable $e) { error_log('site_venue_tba: ' . $e->getMessage()); }
 }
 
+/** The 2027 Gulu City programme from the "Upcoming events" flyer: three monthly editions and the three-day Festival by the River. Created once; existing events on those dates and later admin edits are left alone. */
+function events_seed_2027_programme(): void
+{
+    if (setting('seed_prog_2027', '') === '1') return;
+    try {
+        if (!(int)val("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'events'")) return;
+        rates_ensure_cols();
+        $monthly = val("SELECT id FROM event_categories WHERE slug = 'chill-bite-meatings'") ?: null;
+        $special = val("SELECT id FROM event_categories WHERE slug = 'special-events'") ?: $monthly;
+        $flyer = 'img/flyer-gulu-2027-schedule.jpg';
+        $book = "Venue: to be announced (Gulu City). Gates open at 12 PM.\n\nFor bookings: www.chillandbitemeating.com or call 0768202585.\n\nDrink responsibly. Strictly 18+.";
+        $list = [
+            ['2027-01-03', $monthly, 'Chill and Bite MEATINGS Gulu: January', 'chill-bite-meatings-gulu-jan-2027', 'Sunday 3rd January 2027 in Gulu City, from 12 PM. Venue to be announced.', 'The first Chill and Bite MEATINGS of 2027.'],
+            ['2027-02-07', $monthly, 'Chill and Bite MEATINGS Gulu: February', 'chill-bite-meatings-gulu-feb-2027', 'Sunday 7th February 2027 in Gulu City, from 12 PM. Venue to be announced.', 'Chill and Bite MEATINGS, February edition.'],
+            ['2027-03-05', $special, 'Chill and Bite Festival by the River: Day 1', 'chill-bite-festival-by-the-river-2027-day-1', 'Friday 5th March 2027: day 1 of the three-day Chill and Bite Festival by the River, Gulu City. Venue to be announced.', 'Day 1 of the Chill and Bite Festival by the River (Friday 5th to Sunday 7th March 2027).'],
+            ['2027-03-06', $special, 'Chill and Bite Festival by the River: Day 2', 'chill-bite-festival-by-the-river-2027-day-2', 'Saturday 6th March 2027: day 2 of the three-day Chill and Bite Festival by the River, Gulu City. Venue to be announced.', 'Day 2 of the Chill and Bite Festival by the River (Friday 5th to Sunday 7th March 2027).'],
+            ['2027-03-07', $special, 'Chill and Bite Festival by the River: Day 3', 'chill-bite-festival-by-the-river-2027-day-3', 'Sunday 7th March 2027: day 3 of the three-day Chill and Bite Festival by the River, Gulu City. Venue to be announced.', 'Day 3 of the Chill and Bite Festival by the River (Friday 5th to Sunday 7th March 2027).'],
+            ['2027-04-04', $monthly, 'Chill and Bite MEATINGS Gulu: April', 'chill-bite-meatings-gulu-apr-2027', 'Sunday 4th April 2027 in Gulu City, from 12 PM. Venue to be announced.', 'Chill and Bite MEATINGS, April edition.'],
+        ];
+        $tpl = rates_template();
+        $std = ['opt' => ['table' => ['on' => 1, 'price' => 0, 'min' => 1, 'max' => 15]],
+                'packages' => "Singles | 20000 | 1 | Single entry\nSilver Package | 200000 | 4 | Table of 4 people\nSilver Pro Package | 300000 | 4 | Table of 4 people\nGold Package | 400000 | 6 | Table of 6 people\nGold Pro Package | 500000 | 6 | Table of 6 people\nPlatinum Package | 1000000 | 8 | Table of 8 people\nPlatinum Pro Package | 1500000 | 10 | Table of 10 people"];
+        $rates = ($tpl && trim((string)$tpl['packages']) !== '') ? $tpl : $std;
+        foreach ($list as [$date, $cat, $title, $slug, $short, $intro]) {
+            if (val("SELECT id FROM events WHERE DATE(start_at) = ? AND status <> 'cancelled' LIMIT 1", [$date])) continue;
+            q("INSERT INTO events (category_id, title, slug, short_desc, description, poster, venue, location, start_at, end_at, status, booking_mode, featured) VALUES (?,?,?,?,?,?,?,?,?,?,'published','instant',1)",
+              [$cat, $title, unique_slug('events', $slug), $short, $intro . "\n\n" . $book, $flyer, 'To be announced', 'Gulu City, Uganda', $date . ' 12:00:00', $date . ' 22:00:00']);
+            rates_apply((int)val('SELECT LAST_INSERT_ID()'), $rates);
+        }
+        gallery_ensure_cols();
+        $album = (int)val("SELECT id FROM gallery_albums WHERE slug = 'event-flyers'");
+        if (!$album) { q("INSERT INTO gallery_albums (name, slug) VALUES ('Event flyers', 'event-flyers')"); $album = (int)val('SELECT LAST_INSERT_ID()'); }
+        if (!val('SELECT id FROM gallery_images WHERE file = ?', [$flyer])) q('INSERT INTO gallery_images (album_id, file, caption) VALUES (?,?,?)', [$album, $flyer, 'Upcoming events 2027, Gulu City']);
+        save_setting('seed_prog_2027', '1');
+    } catch (Throwable $e) { error_log('events_seed_2027_programme: ' . $e->getMessage()); }
+}
+
 /* ================= Pages ================= */
 function page_home(): void
 {
@@ -270,6 +307,7 @@ function page_home(): void
     events_seed_dec20();
     events_seed_dec20_v2();
     site_venue_tba();
+    events_seed_2027_programme();
     events_flyer_swap();
     // Hero/featured card is the next monthly Chill & Bite; other upcoming events (any category) follow it.
     $events = upcoming_events(8);
@@ -306,6 +344,7 @@ function page_about(): void
 }
 function page_events(): void
 {
+    events_seed_2027_programme();
     $cat = preg_match('/^[a-z0-9-]+$/', $_GET['cat'] ?? '') ? $_GET['cat'] : null;
     $month = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $_GET['month'] ?? '') ? $_GET['month'] : date('Y-m');
     $view = ($_GET['view'] ?? 'list') === 'calendar' ? 'calendar' : 'list';
