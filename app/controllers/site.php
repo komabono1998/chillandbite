@@ -299,6 +299,14 @@ function events_seed_2027_programme(): void
     } catch (Throwable $e) { error_log('events_seed_2027_programme: ' . $e->getMessage()); }
 }
 
+/** Footer credit: BONO TECHNOLOGIES with its phone number only (December 2026, once). Later edits in Admin > Settings are kept. */
+function site_credit_bono(): void
+{
+    if (setting('seed_credit_bono', '') === '1') return;
+    try { save_setting('credit_org', 'BONO TECHNOLOGIES | +256779712990'); save_setting('seed_credit_bono', '1'); }
+    catch (Throwable $e) { error_log('site_credit_bono: ' . $e->getMessage()); }
+}
+
 /* ================= Pages ================= */
 function page_home(): void
 {
@@ -308,6 +316,7 @@ function page_home(): void
     events_seed_dec20_v2();
     site_venue_tba();
     events_seed_2027_programme();
+    site_credit_bono();
     events_flyer_swap();
     // Hero/featured card is the next monthly Chill & Bite; other upcoming events (any category) follow it.
     $events = upcoming_events(8);
