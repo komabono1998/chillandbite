@@ -141,21 +141,7 @@
 <?php endif; ?>
 
 <?php $homePk = $next ? event_packages((int)$next['id']) : []; if ($homePk): $ratesImg = !empty($next['poster']) ? upload_url($next['poster']) : cti('home.packages.photo');   /* the current event's own flyer, never an old one */ ?>
-<section class="section section-dark rates-section" id="packages">
-  <div class="wrap rates-grid">
-    <a class="rates-flyer" href="<?= h($ratesImg) ?>" data-lightbox><img src="<?= h($ratesImg) ?>" alt="<?= h($next['title']) ?>: packages and rates" loading="lazy" decoding="async"></a>
-    <div class="rates-list">
-      <span class="eyebrow gold"><?= cth('home.packages.eyebrow') ?></span><h2><?= cth('home.packages.heading') ?></h2>
-      <p class="lead"><?= cth('home.packages.intro') ?></p>
-      <ul class="rates-pk"><?php foreach ($homePk as $p): $ad = (int)($p['admits'] ?? 0); ?>
-        <li><div class="rp-top"><b><?= h($p['name']) ?></b><span class="rp-price"><?= h(money($p['price'])) ?></span></div>
-          <small><?= $ad === 1 ? 'per person' : ($ad > 1 ? 'table of ' . $ad : 'per table') ?></small>
-          <?php if (($pl = pk_perk_list($p['perks'] ?? '')) && !preg_match('/^(table of \d+ people|single entry)$/i', implode(' ', $pl))): ?><p><?= h(implode(' + ', $pl)) ?></p><?php endif; ?>
-          <a class="btn btn-primary btn-sm" href="<?= h(url('events/' . $next['slug'] . '/reserve') . '?type=table&package=' . rawurlencode($p['name'])) ?>"><?= cth('home.packages.button') ?></a></li>
-      <?php endforeach; ?></ul>
-    </div>
-  </div>
-</section>
+<?php require __DIR__ . '/_packages.php'; ?>
 <?php endif; ?>
 
 <?php photo_strip(strip_nums(['crowd', 'people', 'stage'], 11, 16), 'Moments from our events', 'strip-hero'); ?>
