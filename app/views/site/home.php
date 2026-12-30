@@ -110,6 +110,7 @@ $progImg = asset('img/flyer-gulu-2027-schedule.jpg'); $progEvents = array_slice(
         <dt>Schedule</dt><dd><?= $ev && $next_date->format('j') > 7 ? h($next_date->format('l, j F Y') . ' (special edition)') : cth('home.panel.schedule') ?></dd>
         <dt>Starting time</dt><dd><?= $ev ? h($next_date->format('g:i A')) : cth('home.panel.time') ?></dd>
         <dt>Host</dt><dd><?= $isDec20 ? 'MC Kash Owakabi &amp; Shakira' : cth('home.panel.host') ?></dd>
+        <?php if (!$isDec20 && $ev && preg_match('/Dress code: ([^.]+)/i', (string)($next['short_desc'] ?? ''), $dcM)): ?><dt>Dress code</dt><dd><?= h(ucfirst(trim($dcM[1]))) ?></dd><?php endif; ?>
         <?php if ($isDec20): ?><dt>DJs</dt><dd>DJ BigVal The Captain, DJ Joelfresh, DJ Drey, DJ Shad</dd>
         <dt>Dress code</dt><dd>All White Affairs</dd>
         <dt>Reservations</dt><dd><a href="https://wa.me/256768202585" target="_blank" rel="noopener">WhatsApp 0768202585</a></dd><?php endif; ?>

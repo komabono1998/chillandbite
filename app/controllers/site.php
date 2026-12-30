@@ -307,6 +307,47 @@ function site_credit_bono(): void
     catch (Throwable $e) { error_log('site_credit_bono: ' . $e->getMessage()); }
 }
 
+/** The 2027 rate card from the Millennials Special flyer: table packages only (no free reservation types). Packages that already have bookings are kept. */
+function events_apply_2027_rates(int $id): void
+{
+    $pk = [['Singles', 20000, 1, 'Single entry'], ['Silver Package', 200000, 4, 'Table of 4 people'], ['Silver Pro Package', 300000, 4, 'Table of 4 people'], ['Gold Package', 400000, 4, 'Table of 4 people'],
+           ['Gold Pro Package', 500000, 6, 'Table of 6 people'], ['Platinum Package', 1000000, 8, 'Table of 8 people'], ['Platinum Pro Package', 1500000, 10, 'Table of 10 people']];
+    foreach ($pk as $i => [$n, $price, $ad, $perks]) {
+        if (val('SELECT id FROM event_packages WHERE event_id = ? AND name = ?', [$id, $n])) q('UPDATE event_packages SET price = ?, admits = ?, perks = ?, sort = ? WHERE event_id = ? AND name = ?', [$price, $ad, $perks, $i, $id, $n]);
+        else q('INSERT INTO event_packages (event_id, name, price, admits, perks, sort) VALUES (?,?,?,?,?,?)', [$id, $n, $price, $ad, $perks, $i]);
+    }
+    $names = array_column($pk, 0);
+    foreach (rows('SELECT name FROM event_packages WHERE event_id = ?', [$id]) as $r)
+        if (!in_array($r['name'], $names, true) && !(int)val('SELECT COUNT(*) FROM reservations WHERE event_id = ? AND package = ?', [$id, $r['name']])) q('DELETE FROM event_packages WHERE event_id = ? AND name = ?', [$id, $r['name']]);
+    q("DELETE FROM event_reservation_options WHERE event_id = ? AND type <> 'table'", [$id]);
+    if (!val("SELECT id FROM event_reservation_options WHERE event_id = ? AND type = 'table'", [$id]))
+        q("INSERT INTO event_reservation_options (event_id, type, price_per_guest, min_guests, max_guests) VALUES (?, 'table', 0, 1, 15)", [$id]);
+    q("UPDATE events SET status = 'published', reservation_opens = NULL, reservation_closes = NULL WHERE id = ?", [$id]);
+}
+/** 3 January 2027: the Millennials Special at Forest Hill Manor (Senior Quarters, Gulu) from the official flyer, and the flyer's rates on every 2027 Gulu programme date. Runs once. */
+function events_seed_jan3_millennials(): void
+{
+    if (setting('seed_jan3_2027', '') === '1') return;
+    try {
+        if (!(int)val("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'events'")) return;
+        events_seed_2027_programme();
+        rates_ensure_cols();
+        $id = (int)val("SELECT id FROM events WHERE DATE(start_at) = '2027-01-03' AND status <> 'cancelled' ORDER BY id LIMIT 1");
+        if (!$id) return;
+        $flyer = 'img/flyer-jan-3-2027-millennials.jpg';
+        $short = 'Sunday 3rd January 2027 at Forest Hill Manor (Senior Quarters), Gulu. Gates open 12 PM. Dress code: ripped jeans (damage) with white tops.';
+        $desc  = "Johnnie Walker presents Chill and Bite MEATINGS: Millennials Special.\n\nSunday 3rd January 2027 at Forest Hill Manor, located in Senior Quarters, Gulu City. Gates open at 12 PM.\n\nDress code: ripped jeans (damage) with white tops.\n\nTickets: Singles 20K, Silver (table of 4) 200K, Silver Pro (table of 4) 300K, Gold (table of 4) 400K, Gold Pro (table of 6) 500K, Platinum (table of 8) 1M, Platinum Pro (table of 10) 1.5M.\n\nFor bookings: www.chillandbitemeating.com or call 0768202585.\n\nDrink responsibly. Strictly 18+.";
+        q("UPDATE events SET title = ?, short_desc = ?, description = ?, poster = ?, venue = 'Forest Hill Manor', location = 'Senior Quarters, Gulu City', start_at = '2027-01-03 12:00:00', featured = 1 WHERE id = ?",
+          ['Chill and Bite MEATINGS: Millennials Special', $short, $desc, $flyer, $id]);
+        foreach (rows("SELECT id FROM events WHERE start_at >= '2027-01-01' AND start_at < '2027-05-01' AND status <> 'cancelled' AND (slug LIKE 'chill-bite-meatings-gulu-%' OR slug LIKE 'chill-bite-festival-by-the-river-%')") as $r) events_apply_2027_rates((int)$r['id']);
+        gallery_ensure_cols();
+        $album = (int)val("SELECT id FROM gallery_albums WHERE slug = 'event-flyers'");
+        if (!$album) { q("INSERT INTO gallery_albums (name, slug) VALUES ('Event flyers', 'event-flyers')"); $album = (int)val('SELECT LAST_INSERT_ID()'); }
+        if (!val('SELECT id FROM gallery_images WHERE file = ?', [$flyer])) q('INSERT INTO gallery_images (album_id, file, caption) VALUES (?,?,?)', [$album, $flyer, 'Official flyer: Millennials Special, Sunday 3rd January 2027, Forest Hill Manor']);
+        save_setting('seed_jan3_2027', '1');
+    } catch (Throwable $e) { error_log('events_seed_jan3_millennials: ' . $e->getMessage()); }
+}
+
 /* ================= Pages ================= */
 function page_home(): void
 {
@@ -316,6 +357,7 @@ function page_home(): void
     events_seed_dec20_v2();
     site_venue_tba();
     events_seed_2027_programme();
+    events_seed_jan3_millennials();
     site_credit_bono();
     events_flyer_swap();
     // Hero/featured card is the next monthly Chill & Bite; other upcoming events (any category) follow it.
@@ -354,6 +396,7 @@ function page_about(): void
 function page_events(): void
 {
     events_seed_2027_programme();
+    events_seed_jan3_millennials();
     $cat = preg_match('/^[a-z0-9-]+$/', $_GET['cat'] ?? '') ? $_GET['cat'] : null;
     $month = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $_GET['month'] ?? '') ? $_GET['month'] : date('Y-m');
     $view = ($_GET['view'] ?? 'list') === 'calendar' ? 'calendar' : 'list';
@@ -373,6 +416,7 @@ function page_events(): void
 }
 function page_event(array $a): void
 {
+    events_seed_jan3_millennials();
     $e = find_event($a['slug']) ?? not_found();
     render('site/event', [
         'title' => $e['title'] . ' | Chill & Bite MEATINGS', 'desc' => $e['short_desc'], 'e' => $e,

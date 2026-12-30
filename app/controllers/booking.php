@@ -33,6 +33,7 @@ function res_paid(int $id): float
 
 function page_reserve(array $a): void
 {
+    if (function_exists('events_seed_jan3_millennials')) events_seed_jan3_millennials();
     $e = find_event($a['slug']) ?? not_found();
     render('site/reserve', [
         'title' => 'Reserve | ' . $e['title'], 'e' => $e, 'options' => event_options((int)$e['id']),
