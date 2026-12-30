@@ -74,8 +74,8 @@ $evDate = new DateTimeImmutable($next['start_at']);
 .dk-perks{margin:0 0 10px;padding:0;list-style:none;font-size:.8rem;opacity:.9}
 .dk-card .dk-go{margin-top:auto;display:inline-flex;justify-content:center;align-items:center;gap:6px;background:#d96b27;color:#fff;text-decoration:none;font-weight:800;font-size:.9rem;border-radius:11px;padding:10px 12px;transform:translateZ(35px);transition:background .2s}
 .dk-card .dk-go:hover{background:#b9561b;color:#fff}
-.dk-bar{position:fixed;left:50%;bottom:16px;z-index:58;transform:translate(-50%,140%);width:min(640px,calc(100% - 24px));display:flex;align-items:center;gap:14px;background:rgba(18,15,12,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid #f6b319;border-radius:18px;padding:10px 12px 10px 18px;box-shadow:0 18px 50px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
-.dk-bar.on{transform:translate(-50%,0)}
+.dk-bar{position:fixed;left:50%;bottom:16px;z-index:58;transform:translate(-50%,140%);width:min(640px,calc(100% - 24px));display:flex;align-items:center;gap:14px;background:rgba(18,15,12,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1.5px solid #f6b319;border-radius:18px;padding:10px 12px 10px 18px;box-shadow:0 18px 50px rgba(0,0,0,.55);visibility:hidden;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),visibility 0s .35s}
+.dk-bar.on{transform:translate(-50%,0);visibility:visible;transition:transform .35s cubic-bezier(.2,.9,.3,1.2),visibility 0s}
 .dk-bar div{flex:1;min-width:0;line-height:1.25}
 .dk-bar b{display:block;font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dk-bar small{color:#cfc4b2}

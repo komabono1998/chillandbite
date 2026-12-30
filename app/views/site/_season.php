@@ -41,8 +41,9 @@ if (!$groups) return;
 .ss-tabs{display:flex;gap:6px;flex-wrap:wrap;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:5px}
 .ss-tabs button{border:0;background:transparent;color:#e9dfcf;font:inherit;font-weight:700;font-size:.85rem;padding:7px 15px;border-radius:99px;cursor:pointer;transition:background .2s,color .2s}
 .ss-tabs button[aria-pressed="true"]{background:#f6b319;color:#1a1206}
-.ss-grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:34px;align-items:start}
-.ss-flyer{position:sticky;top:90px;perspective:900px}
+.ss-grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:40px;align-items:center}
+.ss-flyer{position:relative;perspective:900px;display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:stretch}
+.ss-flyer a{width:100%}
 .ss-flyer a{display:block;border-radius:16px;overflow:hidden;box-shadow:0 26px 60px rgba(0,0,0,.6);border:2px solid rgba(246,179,25,.5);transform-style:preserve-3d;transition:transform .15s ease-out}
 .ss-flyer img{display:block;width:100%;height:auto}
 .ss-flyer small{display:block;text-align:center;color:#bdb2a0;font-size:.78rem;margin-top:10px}
@@ -85,7 +86,7 @@ if (!$groups) return;
 .ss-acts .go{background:#d96b27;color:#fff}.ss-acts .go:hover{background:#b9561b;color:#fff}
 .ss-acts .ghost{border:1.5px solid rgba(255,255,255,.25);color:#fff}.ss-acts .ghost:hover{border-color:#f6b319;color:#f6b319}
 .ss-foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-@media(max-width:860px){.ss-grid{grid-template-columns:1fr}.ss-flyer{position:relative;top:0;max-width:300px;margin:0 auto}}
+@media(max-width:860px){.ss-grid{grid-template-columns:1fr}.ss-flyer{max-width:300px;margin:0 auto;align-self:auto}}
 @media(max-width:520px){.season{padding:38px 0 44px}.ss-date{flex-basis:74px}.ss-date b{font-size:1.7rem}.ss-date b.multi{font-size:1.15rem}.ss-body{padding:2px 14px 14px}.ss-arrow{flex-basis:34px}.ss-tabs{width:100%;justify-content:space-between}.ss-tabs button{padding:7px 11px}}
 @media(prefers-reduced-motion:reduce){.season::before,.ss-card,.ss-kick i{animation:none}.ss-more,.ss-flyer a{transition:none}}
 </style>
