@@ -16,7 +16,20 @@ jobs:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USERNAME }}
           key: ${{ secrets.SSH_KEY }}
-          port: 65002
+          port: ${{ secrets.SSH_PORT || '65002' }}
           script: |
-            cd /home/u850523537/domains/chillandbitemeating.com/public_html
-            git pull origin main
+            set -e
+            # The site folder on any Hostinger account: ~/domains/chillandbitemeating.com/public_html
+            SITE="$HOME/domains/chillandbitemeating.com/public_html"
+            mkdir -p "$SITE" && cd "$SITE"
+            if [ ! -d .git ]; then
+              # First deploy on this account: turn the folder into a copy of the repo.
+              # Files that are not in the repo (.env, uploads/, storage/app.key) are kept.
+              git init -q
+              git remote add origin https://github.com/komabono1998/chillandbite.git
+            fi
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            mkdir -p storage/logs uploads
+            echo "Deployed $(git log -1 --format='%h %s')"
+            [ -f .env ] || echo "WARNING: .env is missing in $SITE: copy it from the old account (database settings), or the site cannot connect to its database."
