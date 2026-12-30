@@ -179,7 +179,7 @@ $progImg = asset('img/flyer-gulu-2027-schedule.jpg'); $progEvents = array_slice(
 </section>
 <?php endif; ?>
 
-<?php $homePk = $next ? event_packages((int)$next['id']) : []; if ($homePk): $ratesImg = $isDec20 && $flyer ? upload_url($flyer) : cti('home.packages.photo'); ?>
+<?php $homePk = $next ? event_packages((int)$next['id']) : []; if ($homePk): $ratesImg = !empty($next['poster']) ? upload_url($next['poster']) : cti('home.packages.photo');   /* the current event's own flyer, never an old one */ ?>
 <section class="section section-dark rates-section" id="packages">
   <div class="wrap rates-grid">
     <a class="rates-flyer" href="<?= h($ratesImg) ?>" data-lightbox><img src="<?= h($ratesImg) ?>" alt="<?= h($next['title']) ?>: packages and rates" loading="lazy" decoding="async"></a>
