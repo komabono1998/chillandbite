@@ -24,8 +24,8 @@ $evDate = new DateTimeImmutable($next['start_at']);
 .deck{position:relative;overflow:hidden;background:#141210;padding:60px 0 70px;color:#fff}
 .deck::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 400px at var(--mx,70%) var(--my,30%),rgba(230,182,92,.13),transparent 70%);transition:background .2s;pointer-events:none}
 .deck .wrap{position:relative}
-.dk-grid{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:40px;align-items:start}
-.dk-flyer{position:sticky;top:90px;perspective:1000px}
+.dk-grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:44px;align-items:center}
+.dk-flyer{position:relative;perspective:1000px;align-self:center}
 .dk-flyer a{display:block;border-radius:18px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.65);transform-style:preserve-3d;transition:transform .2s ease-out}
 .dk-flyer img{display:block;width:100%;height:auto}
 .dk-flyer .dk-date{display:flex;justify-content:center;gap:8px;margin-top:14px;font-size:.85rem;color:#d8cdbb}
@@ -44,18 +44,19 @@ $evDate = new DateTimeImmutable($next['start_at']);
 @keyframes dkPop{from{transform:scale(0)}}
 .dk-hint{flex-basis:100%;margin:0;font-size:.9rem;color:#cfc4b2}
 .dk-hint b{color:#ffd34d}
-.dk-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;perspective:1200px}
-.dk-card{--rx:0deg;--ry:0deg;--gx:50%;--gy:50%;position:relative;border-radius:18px;padding:18px 18px 16px;cursor:pointer;color:#fff;transform:rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);transform-style:preserve-3d;transition:transform .18s ease-out,box-shadow .25s,opacity .3s,filter .3s;outline:none;animation:dkIn .55s backwards;animation-delay:calc(var(--i)*60ms);isolation:isolate;overflow:hidden;min-height:196px;display:flex;flex-direction:column}
+.dk-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;perspective:1200px}
+.dk-card{--rx:0deg;--ry:0deg;--gx:50%;--gy:50%;position:relative;border-radius:18px;padding:18px 18px 16px;cursor:pointer;color:#fff;transform:rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);transform-style:preserve-3d;transition:transform .18s ease-out,box-shadow .25s,opacity .3s,filter .3s;outline:none;animation:dkIn .55s backwards;animation-delay:calc(var(--i)*60ms);isolation:isolate;overflow:hidden;min-height:210px;display:flex;flex-direction:column}
 @keyframes dkIn{from{opacity:0;transform:translateY(22px) scale(.97)}}
 .dk-card::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--bg)}
 .dk-card::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(240px circle at var(--gx) var(--gy),rgba(255,255,255,.15),transparent 60%);opacity:0;transition:opacity .25s}
 .dk-card:hover::after,.dk-card:focus-visible::after,.dk-card.sel::after{opacity:1}
 .dk-card .shine{position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 48%,transparent 60%);transform:translateX(-120%);pointer-events:none}
 .dk-card:hover .shine{transition:transform .9s ease;transform:translateX(120%)}
-.dk-card[data-tier="single"]{--bg:linear-gradient(145deg,#2c2620,#1b1714);border:1.5px solid rgba(230,182,92,.45)}
+.dk-card[data-tier="single"]{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:18px;padding:14px 16px;--bg:linear-gradient(145deg,#2c2620,#1b1714);border:1.5px solid rgba(230,182,92,.45)}
 .dk-card[data-tier="silver"]{--bg:linear-gradient(145deg,#5e6670,#2b3036 55%,#1d2125);border:1.5px solid #b9c2cc}
 .dk-card[data-tier="gold"]{--bg:linear-gradient(145deg,#7a5410,#3f2b08 55%,#241904);border:1.5px solid #f2c14e}
 .dk-card[data-tier="platinum"]{--bg:linear-gradient(145deg,#4b5a73,#252c3b 55%,#151a25);border:1.5px solid #cfe0ff}
+.dk-card[data-tier="single"] .dk-info{flex:1;min-width:0}.dk-card[data-tier="single"] .dk-name{margin-bottom:0}.dk-card[data-tier="single"] .dk-badges{min-height:0;margin-bottom:4px}.dk-card[data-tier="single"] .dk-badges:empty{display:none}.dk-card[data-tier="single"] .dk-seats{display:none}.dk-card[data-tier="single"] .dk-go{margin-top:0;padding:11px 20px}
 .dk-card:hover,.dk-card:focus-visible{box-shadow:0 22px 46px rgba(0,0,0,.55)}
 .dk-card.sel{box-shadow:0 0 0 3px #f6b319,0 24px 50px rgba(246,179,25,.25)}
 .dk-card.best{box-shadow:0 0 0 2px #ffd34d,0 18px 44px rgba(255,211,77,.22)}
@@ -67,7 +68,8 @@ $evDate = new DateTimeImmutable($next['start_at']);
 .dk-tier{font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;opacity:.8;transform:translateZ(25px)}
 .dk-name{font-size:1.3rem;font-weight:800;margin:2px 0 8px;line-height:1.15;transform:translateZ(40px)}
 .dk-price{font-size:1.55rem;font-weight:800;letter-spacing:-.01em;transform:translateZ(50px)}
-.dk-price small{font-size:.75rem;font-weight:700;opacity:.8;margin-left:4px}
+.dk-price{font-size:clamp(1.15rem,1.7vw,1.45rem);white-space:nowrap}
+.dk-price small{display:block;font-size:.72rem;font-weight:700;opacity:.8;margin:1px 0 0;letter-spacing:.02em}
 .dk-pp{font-size:.82rem;opacity:.85;margin-top:2px}
 .dk-seats{display:flex;gap:3px;flex-wrap:wrap;margin:10px 0 12px}
 .dk-seats i{width:9px;height:12px;border-radius:5px 5px 2px 2px;background:rgba(255,255,255,.75)}
@@ -83,8 +85,10 @@ $evDate = new DateTimeImmutable($next['start_at']);
 .dk-bar a:hover{background:#b9561b;color:#fff}
 .dk-bar button{border:0;background:none;color:#bdb2a0;font-size:1.4rem;cursor:pointer;padding:4px 6px}
 body:has(.dk-bar.on) .wa-fab{bottom:96px}
-@media(max-width:900px){.dk-grid{grid-template-columns:1fr}.dk-flyer{position:relative;top:0;max-width:300px;margin:0 auto}}
-@media(max-width:520px){.deck{padding:40px 0 56px}.dk-price small{display:block;margin:2px 0 0}.dk-cards{grid-template-columns:1fr 1fr;gap:10px}.dk-card{padding:13px 12px;min-height:178px;border-radius:14px}.dk-name{font-size:1.05rem}.dk-price{font-size:1.15rem}.dk-perks{display:none}.dk-card .dk-go{font-size:.82rem;padding:9px 6px}.dk-party{padding:10px 12px}}
+@media(max-width:1100px){.dk-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.dk-grid{grid-template-columns:1fr}.dk-flyer{max-width:300px;margin:0 auto}.dk-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.dk-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.deck{padding:40px 0 56px}.dk-price small{display:block;margin:2px 0 0}.dk-cards{gap:10px}.dk-card[data-tier="single"]{flex-wrap:wrap;gap:10px}.dk-card[data-tier="single"] .dk-go{flex-basis:100%}.dk-card{padding:13px 12px;min-height:178px;border-radius:14px}.dk-name{font-size:1.05rem}.dk-price{font-size:1.15rem}.dk-perks{display:none}.dk-card .dk-go{font-size:.82rem;padding:9px 6px}.dk-party{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.dk-card,.dk-people i{animation:none}.dk-card,.dk-flyer a{transition:none}.dk-card:hover .shine{transition:none}}
 </style>
 <section class="deck" id="packages" aria-labelledby="dkT">
@@ -107,12 +111,12 @@ body:has(.dk-bar.on) .wa-fab{bottom:96px}
       <?php foreach ($pkData as $k): $pp = (int)round($k['price'] / $k['admits']); ?>
         <li class="dk-card" tabindex="0" style="--i:<?= (int)$k['i'] ?>" data-tier="<?= h($k['tier']) ?>" data-name="<?= h($k['full']) ?>" data-price="<?= (int)$k['price'] ?>" data-admits="<?= (int)$k['admits'] ?>" data-href="<?= h($k['href']) ?>" aria-label="<?= h($k['full'] . ', ' . money($k['price']) . ($k['admits'] > 1 ? ', table of ' . $k['admits'] : ', per person')) ?>">
           <span class="shine" aria-hidden="true"></span>
-          <div class="dk-badges"><?php if ($k['pro']): ?><span class="dk-b pro">Pro</span><?php endif; ?><span class="dk-b best">Best for you</span></div>
-          <div class="dk-tier"><?= $k['tier'] === 'single' ? 'Entry' : h(ucfirst($k['tier'])) ?></div>
-          <div class="dk-name"><?= h($k['name']) ?></div>
-          <div class="dk-price"><?= h(money($k['price'])) ?><small><?= $k['admits'] > 1 ? '/ table' : '/ person' ?></small></div>
+          <div class="dk-info"><div class="dk-badges"><?php if ($k['pro']): ?><span class="dk-b pro">Pro</span><?php endif; ?><span class="dk-b best">Best for you</span></div>
+          <div class="dk-tier"><?= $k['tier'] === 'single' ? 'Entry · no table' : h(ucfirst($k['tier'])) ?></div>
+          <div class="dk-name"><?= h($k['name']) ?></div></div>
+          <div class="dk-pricebox"><div class="dk-price"><?= h(money($k['price'])) ?><small><?= $k['admits'] > 1 ? '/ table' : '/ person' ?></small></div>
           <?php if ($k['admits'] > 1): ?><div class="dk-pp">≈ <?= h(money($pp)) ?> per person</div><?php endif; ?>
-          <div class="dk-seats" aria-hidden="true"><?= str_repeat('<i></i>', min(12, $k['admits'])) ?></div>
+          <div class="dk-seats" aria-hidden="true"><?= str_repeat('<i></i>', min(12, $k['admits'])) ?></div></div>
           <?php if ($k['perks']): ?><ul class="dk-perks"><?php foreach (array_slice($k['perks'], 0, 3) as $pk): ?><li>✓ <?= h($pk) ?></li><?php endforeach; ?></ul><?php endif; ?>
           <a class="dk-go" href="<?= h($k['href']) ?>"><?= cth('home.packages.button') ?> <span aria-hidden="true">→</span></a>
         </li>

@@ -1232,3 +1232,12 @@ html{overflow-x:clip}
   .rates-pk .btn{align-self:stretch;padding:9px 8px;font-size:.84rem}
   .ab-collage{min-height:300px}
 }
+
+/* ===== Hero balance (Dec 2026): headline column wide enough for "UNFORGETTABLE", flyer panel slimmer ===== */
+@media(min-width:1101px){
+  .hero-in.has-pf{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:36px;align-items:center}
+  .hero-in.has-pf .info-pf{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px}
+  .hero-in.has-pf h1{font-size:clamp(2.2rem,3.7vw,3.4rem)}
+}
+.hero h1{overflow-wrap:normal}
+@media(max-width:480px){.hero-in.has-pf h1{font-size:clamp(1.9rem,9vw,2.4rem)}}
