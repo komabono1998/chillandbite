@@ -1,6 +1,6 @@
 <?php
 /* Packages deck: tier cards (silver / gold / platinum) that tilt and glow toward the cursor, a party-size picker
-   that recommends the best-value package and shows the price per person, and a booking bar for the chosen card.
+   that recommends the best-value package as a table, and a booking bar for the chosen card.
    Needs $homePk (packages of $next), $ratesImg and $next from home.php. */
 $pkReserve = url('events/' . $next['slug'] . '/reserve');
 $pkTier = function (string $n): string {
@@ -109,13 +109,13 @@ body:has(.dk-bar.on) .wa-fab{bottom:96px}
       </div>
       <ul class="dk-cards" data-max="<?= (int)$maxAd ?>">
       <?php foreach ($pkData as $k): $pp = (int)round($k['price'] / $k['admits']); ?>
-        <li class="dk-card" tabindex="0" style="--i:<?= (int)$k['i'] ?>" data-tier="<?= h($k['tier']) ?>" data-name="<?= h($k['full']) ?>" data-price="<?= (int)$k['price'] ?>" data-admits="<?= (int)$k['admits'] ?>" data-href="<?= h($k['href']) ?>" aria-label="<?= h($k['full'] . ', ' . money($k['price']) . ($k['admits'] > 1 ? ', table of ' . $k['admits'] : ', per person')) ?>">
+        <li class="dk-card" tabindex="0" style="--i:<?= (int)$k['i'] ?>" data-tier="<?= h($k['tier']) ?>" data-name="<?= h($k['full']) ?>" data-price="<?= (int)$k['price'] ?>" data-admits="<?= (int)$k['admits'] ?>" data-href="<?= h($k['href']) ?>" aria-label="<?= h($k['full'] . ', ' . money($k['price']) . ($k['admits'] > 1 ? ', table of ' . $k['admits'] . ' people' : ', single entry')) ?>">
           <span class="shine" aria-hidden="true"></span>
           <div class="dk-info"><div class="dk-badges"><?php if ($k['pro']): ?><span class="dk-b pro">Pro</span><?php endif; ?><span class="dk-b best">Best for you</span></div>
           <div class="dk-tier"><?= $k['tier'] === 'single' ? 'Entry · no table' : h(ucfirst($k['tier'])) ?></div>
           <div class="dk-name"><?= h($k['name']) ?></div></div>
-          <div class="dk-pricebox"><div class="dk-price"><?= h(money($k['price'])) ?><small><?= $k['admits'] > 1 ? '/ table' : '/ person' ?></small></div>
-          <?php if ($k['admits'] > 1): ?><div class="dk-pp">≈ <?= h(money($pp)) ?> per person</div><?php endif; ?>
+          <div class="dk-pricebox"><div class="dk-price"><?= h(money($k['price'])) ?><small><?= $k['admits'] > 1 ? '/ table' : 'single entry' ?></small></div>
+          <?php if ($k['admits'] > 1): ?><div class="dk-pp">Table of <?= (int)$k['admits'] ?> people</div><?php endif; ?>
           <div class="dk-seats" aria-hidden="true"><?= str_repeat('<i></i>', min(12, $k['admits'])) ?></div></div>
           <?php if ($k['perks']): ?><ul class="dk-perks"><?php foreach (array_slice($k['perks'], 0, 3) as $pk): ?><li>✓ <?= h($pk) ?></li><?php endforeach; ?></ul><?php endif; ?>
           <a class="dk-go" href="<?= h($k['href']) ?>"><?= cth('home.packages.button') ?> <span aria-hidden="true">→</span></a>
@@ -161,7 +161,7 @@ body:has(.dk-bar.on) .wa-fab{bottom:96px}
     cards.forEach(function (o) { o.classList.toggle('sel', o === c); });
     var ad = +c.dataset.admits, pr = +c.dataset.price, tables = Math.max(1, Math.ceil(n / ad));
     document.getElementById('dkBarName').textContent = c.dataset.name + (tables > 1 ? ' × ' + tables : '');
-    document.getElementById('dkBarInfo').textContent = (ad > 1 ? 'Table of ' + ad + ' · ' : 'Per person · ') + money(pr * tables) + (n > 1 ? ' for ' + n + ' people' : '');
+    document.getElementById('dkBarInfo').textContent = (ad > 1 ? (tables > 1 ? tables + ' tables of ' + ad : 'Table of ' + ad + ' people') : (tables > 1 ? tables + ' single entries' : 'Single entry')) + ' · ' + money(pr * tables);
     barGo.href = c.dataset.href; bar.classList.add('on'); bar.setAttribute('aria-hidden', 'false'); barGo.tabIndex = 0; document.getElementById('dkBarX').tabIndex = 0;
   }
   document.getElementById('dkBarX').addEventListener('click', function () { bar.classList.remove('on'); bar.setAttribute('aria-hidden', 'true'); barGo.tabIndex = -1; this.tabIndex = -1; cards.forEach(function (o) { o.classList.remove('sel'); }); });
@@ -178,7 +178,7 @@ body:has(.dk-bar.on) .wa-fab{bottom:96px}
     cards.forEach(function (c) { c.classList.toggle('best', n > 1 && c === best); });
     if (n === 1 || !best) { cards.forEach(function (c) { c.classList.toggle('best', n === 1 && c === single); }); hint.innerHTML = 'Coming alone? <b>Singles</b> is your ticket. Coming with friends? Add people to find your table.'; return; }
     var cost = t * +best.dataset.price;
-    hint.innerHTML = 'Best table for ' + n + ': <b>' + best.dataset.name.replace(/ Package$/, '') + (t > 1 ? ' × ' + t : '') + '</b> · ' + money(cost) + ' (≈ ' + money(cost / n) + ' each)'
+    hint.innerHTML = 'Best table for ' + n + ': <b>' + best.dataset.name.replace(/ Package$/, '') + (t > 1 ? ' × ' + t : '') + '</b> · ' + money(cost)
       + (single ? '<br><small>No table needed? ' + n + ' Singles tickets cost ' + money(n * +single.dataset.price) + '.</small>' : '');
     if (sec.querySelector('.dk-card.sel')) choose(sec.querySelector('.dk-card.sel'));
   }
