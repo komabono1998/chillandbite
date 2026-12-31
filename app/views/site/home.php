@@ -146,30 +146,7 @@
 
 <?php photo_strip(strip_nums(['crowd', 'people', 'stage'], 11, 16), 'Moments from our events', 'strip-hero'); ?>
 
-<section class="section">
-  <div class="wrap">
-    <div class="section-head"><span class="eyebrow"><?= cth('home.events.eyebrow') ?></span><h2><?= cth('home.events.heading') ?></h2></div>
-    <?php if ($next): ?>
-      <div class="featured-event">
-        <div class="fe-poster"><?php media($next['poster'], $next['title'], 'poster-img', fmt_date($next['start_at'], 'M j'), photo(10)); ?></div>
-        <div class="fe-body">
-          <span class="eyebrow gold"><?= h($next['category'] ?? 'Next event') ?></span>
-          <h3><?= h($next['title']) ?></h3>
-          <p class="meta"><?= fmt_date($next['start_at'], 'l, j F Y') ?> · <?= fmt_time($next['start_at']) ?> · <?= h($next['venue']) ?>, <?= h($next['location']) ?></p>
-          <p><?= h($next['short_desc']) ?></p>
-          <p class="small muted"><?= cth('home.events.note') ?></p>
-          <div class="btn-row">
-            <a class="btn btn-outline" href="<?= url('events/' . h($next['slug'])) ?>">View event</a>
-            <a class="btn btn-primary" href="<?= h($reserve) ?>">Reserve now</a>
-          </div>
-        </div>
-      </div>
-      <?php if ($others): ?><div class="grid grid-3 mt"><?php foreach ($others as $e) event_card($e, true); ?></div><?php endif; ?>
-    <?php else: ?>
-      <p class="muted">No event is scheduled yet. The next Chill &amp; Bite is expected on <strong><?= $next_date->format('l, j F Y') ?></strong>. Check back soon!</p>
-    <?php endif; ?>
-  </div>
-</section>
+<?php require __DIR__ . '/_spin.php'; ?>
 
 <section class="section section-dark taste">
   <div class="wrap">
